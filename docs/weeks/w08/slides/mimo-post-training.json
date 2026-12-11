@@ -101,28 +101,6 @@
    "src_visible": 2
   },
   {
-   "key": "concepts",
-   "kind": "intro",
-   "seconds": 60,
-   "term": "핵심 개념",
-   "section": "0",
-   "section_label": "큰 그림",
-   "title": "핵심 개념: 오늘 필요한 용어는 다섯 개다",
-   "body": "<p>뒤에서 하나씩 자세히 봅니다. 지금은 뜻만.</p>",
-   "visual": "<div class=\"table-wrap\" data-main><table class=\"tbl\"><thead><tr><th>용어</th><th>한 줄 뜻</th><th>자세히</th></tr></thead><tbody><tr><td data-label=\"용어\">see-saw effect</td><td data-label=\"한 줄 뜻\">한 능력을 올리면 다른 능력이 떨어지는 현상</td><td data-label=\"자세히\">① [[@mimo-interfere]] · [[@seesaw]]</td></tr><tr><td data-label=\"용어\">On-policy distillation</td><td data-label=\"한 줄 뜻\">student가 <b>직접 쓴 답</b>을 teacher가 채점해 배우는 증류</td><td data-label=\"자세히\">② [[@four-ways]]</td></tr><tr><td data-label=\"용어\" class=\"em\">MOPD</td><td data-label=\"한 줄 뜻\" class=\"em\">도메인별 teacher 여럿 + On-policy distillation</td><td data-label=\"자세히\" class=\"em\">② [[@mopd-stages]]</td></tr><tr><td data-label=\"용어\">ORM</td><td data-label=\"한 줄 뜻\">응답 끝에 정답 여부로 점수 하나 (Outcome Reward Model)</td><td data-label=\"자세히\">③ [[@token-score]]</td></tr><tr><td data-label=\"용어\">Reverse KL</td><td data-label=\"한 줄 뜻\">student가 쓴 토큰에서 teacher와의 차이. 미분하면 RL loss 꼴</td><td data-label=\"자세히\">③ [[@eq56]]</td></tr></tbody></table></div>",
-   "evidence": "<p><span class=\"ev-chip\" data-ev=\"orig\">원문</span> MOPD 정의 Flash §4.1, Reverse KL loss 식 (5) §4.4, ORM은 식 (9)의 \\(\\hat{A}_{\\text{ORM}}\\). <span class=\"ev-chip\" data-ev=\"interp\">해석</span> '한 줄 뜻'은 발표자 요약.</p>",
-   "sources": [
-    {
-     "label": "MiMo-V2-Flash §4.1 · §4.4",
-     "url": "https://arxiv.org/pdf/2601.02780v2#page=11"
-    }
-   ],
-   "ids": "Post-training · 핵심 개념",
-   "part": "main",
-   "layout": "wide",
-   "src_visible": 2
-  },
-  {
    "key": "mimo-sft-rl",
    "kind": "result",
    "seconds": 60,

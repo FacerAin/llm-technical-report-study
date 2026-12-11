@@ -1,8 +1,5 @@
 # W08 Post-training 발표 대본
 
-## @concepts
-뒤에서 쓸 용어 다섯 개입니다. see-saw는 문제, On-policy distillation과 MOPD는 해법, ORM과 Reverse KL은 학습 원리에서 나옵니다. 지금은 뜻만 보고, 각 장에서 자세히 보겠습니다. 특히 On-policy는 student가 직접 쓴 답 위에서 배운다는 점만 기억해 주세요.
-
 ## @overview
 제 파트는 MiMo와 Flash의 Post-training입니다. 결론부터 말하면, Flash는 도메인마다 teacher를 따로 키우고, student 하나가 토큰 단위로 모두에게 배우게 해서 see-saw 문제를 줄였습니다. 오늘은 이 네 칸 순서로 갑니다. 첫째 문제, 한 능력을 올리면 다른 능력이 떨어지는 see-saw. 둘째 해법 MOPD. 셋째 학습 원리, teacher가 토큰마다 채점하고 그 식이 RL loss와 같은 꼴이라는 점. 넷째 결과 Table 7입니다. 마지막에 나머지 담당 범위를 짧게 봅니다.
 
