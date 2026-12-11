@@ -61,20 +61,30 @@
   "teacher",
   "student",
   "expert",
-  "token"
+  "token",
+  "Reverse",
+  "Fig.",
+  "Stage",
+  "Thinking",
+  "GRPO",
+  "num-zeros",
+  "batch",
+  "Context",
+  "Management",
+  "τ²-Bench"
  ],
  "slides": [
   {
    "key": "overview",
    "kind": "intro",
-   "seconds": 50,
-   "term": "Post-training",
-   "section": "1",
-   "section_label": "들어가며",
-   "title": "Post-training: 오늘은 질문 하나로 두 논문을 잇습니다",
-   "body": "<p>MiMo가 겪은 문제를 MiMo-V2-Flash가 어떻게 풀었는지가 제 범위의 뼈대입니다.</p>",
-   "visual": "<div class=\"table-wrap\" data-main><table class=\"tbl\"><thead><tr><th>논문 · 절</th><th>무엇</th><th>오늘의 깊이</th></tr></thead><tbody><tr><td data-label=\"논문 · 절\">MiMo §3.1 · §3.5–§3.6</td><td data-label=\"무엇\">SFT 설정 · 평가 · 만들며 얻은 교훈</td><td data-label=\"오늘의 깊이\">교훈 중 <b>도메인 간 간섭</b>에서 질문이 나옴</td></tr><tr><td data-label=\"논문 · 절\" class=\"em\">Flash §4.1 · §4.4</td><td data-label=\"무엇\" class=\"em\">MOPD 3단계 · 수식 (5)–(9)</td><td data-label=\"오늘의 깊이\" class=\"em\">핵심 — 질문에 대한 Flash의 답</td></tr><tr><td data-label=\"논문 · 절\">Flash §4.2 · §4.5 · 부록 C</td><td data-label=\"무엇\">SFT 설정 · 평가 · Context Management</td><td data-label=\"오늘의 깊이\">결론만</td></tr></tbody></table></div><div class=\"bx orange\" style=\"margin-top:14px\"><div class=\"t\">오늘의 질문</div><div class=\"d\">여러 도메인 능력(수학 · 코드 · agent · 글쓰기)을 <b>한 모델에 모을 때, 하나를 올리면 다른 게 떨어지는 문제를 어떻게 피할까?</b></div></div>",
-   "evidence": "<p><span class=\"ev-chip\" data-ev=\"orig\">원문</span> 범위는 스터디 이슈 #200 [Post-training] 배정 그대로입니다. On-policy distillation 이론(DAgger · GKD · MiniLLM)은 Background, 도메인별 teacher RL은 Alignment & RL 파트가 다룹니다.</p>",
+   "seconds": 70,
+   "term": "큰 그림",
+   "section": "0",
+   "section_label": "큰 그림",
+   "title": "한 장 요약: Flash는 teacher를 도메인별로 키우고, 토큰 단위 증류로 하나에 모았다",
+   "body": "<p>오늘 이야기는 이 네 칸 순서로 갑니다.</p>",
+   "visual": "<style id=\"w08-anim\">\n.slide .a{opacity:1}\n.slide.on .a{animation:w8fade .5s ease both;animation-delay:calc(var(--d,0) * 1s)}\n.slide.on .g{transform-box:fill-box;transform-origin:left center;animation:w8grow .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0) * 1s)}\n.slide.on .gv{transform-box:fill-box;transform-origin:center bottom;animation:w8growv .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0) * 1s)}\n.slide.on .gr{transform-box:fill-box;transform-origin:right center;animation:w8grow .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0) * 1s)}\n@keyframes w8fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}\n@keyframes w8grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}\n@keyframes w8growv{from{transform:scaleY(0)}to{transform:scaleY(1)}}\n@media (prefers-reduced-motion:reduce){.slide.on .a,.slide.on .g,.slide.on .gv,.slide.on .gr{animation:none}}\n@media print{.slide .a,.slide .g,.slide .gv,.slide .gr{animation:none!important}}\n.w8svg{width:100%;height:auto;display:block;font-family:var(--f)}\n.w8svg text{font-family:var(--f)}\n.w8q{margin:10px 0 0;padding:10px 14px;border-left:3px solid var(--line);color:var(--ink2);font-size:15px;line-height:1.55}\n.w8q cite{display:block;margin-top:4px;font-style:normal;font-size:13px;color:var(--muted)}\n</style><svg class=\"w8svg\" viewBox=\"0 0 990 292\" role=\"img\" aria-label=\"발표 전체 흐름: 문제 see-saw, 해법 MOPD, 학습 원리 토큰별 보상, 결과 Table 7\" data-main><defs><marker id=\"w8arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" style=\"fill:var(--wire)\"/></marker></defs><g class=\"a\" style=\"--d:0.1\"><rect x=\"0\" y=\"40\" width=\"228\" height=\"190\" rx=\"12\" style=\"fill:var(--red-s);stroke:var(--red);stroke-width:1.5\"/><text x=\"16\" y=\"72\" text-anchor=\"start\" style=\"fill:var(--red);font-size:15px;font-weight:800\">① 문제</text><text x=\"16\" y=\"104\" text-anchor=\"start\" style=\"fill:var(--ink);font-size:19px;font-weight:800\">see-saw effect</text><text x=\"16\" y=\"146\" text-anchor=\"start\" style=\"fill:var(--ink2);font-size:14px;font-weight:400\">한 능력을 올리면</text><text x=\"16\" y=\"170\" text-anchor=\"start\" style=\"fill:var(--ink2);font-size:14px;font-weight:400\">다른 능력이 떨어진다</text></g><line x1=\"230\" y1=\"135\" x2=\"252\" y2=\"135\" style=\"stroke:var(--wire);stroke-width:1.5\" marker-end=\"url(#w8arr)\"/><g class=\"a\" style=\"--d:0.4\"><rect x=\"254\" y=\"40\" width=\"228\" height=\"190\" rx=\"12\" style=\"fill:var(--orange-s);stroke:var(--orange);stroke-width:1.5\"/><text x=\"270\" y=\"72\" text-anchor=\"start\" style=\"fill:var(--orange);font-size:15px;font-weight:800\">② 해법</text><text x=\"270\" y=\"104\" text-anchor=\"start\" style=\"fill:var(--ink);font-size:19px;font-weight:800\">MOPD</text><text x=\"270\" y=\"146\" text-anchor=\"start\" style=\"fill:var(--ink2);font-size:14px;font-weight:400\">도메인 teacher를 따로 키우고</text><text x=\"270\" y=\"170\" text-anchor=\"start\" style=\"fill:var(--ink2);font-size:14px;font-weight:400\">student 하나가 모두에게 배움</text></g><line x1=\"484\" y1=\"135\" x2=\"506\" y2=\"135\" style=\"stroke:var(--wire);stroke-width:1.5\" marker-end=\"url(#w8arr)\"/><g class=\"a\" style=\"--d:0.7\"><rect x=\"508\" y=\"40\" width=\"228\" height=\"190\" rx=\"12\" style=\"fill:var(--blue-s);stroke:var(--blue);stroke-width:1.5\"/><text x=\"524\" y=\"72\" text-anchor=\"start\" style=\"fill:var(--blue);font-size:15px;font-weight:800\">③ 학습 원리</text><text x=\"524\" y=\"104\" text-anchor=\"start\" style=\"fill:var(--ink);font-size:19px;font-weight:800\">토큰별 보상</text><text x=\"524\" y=\"146\" text-anchor=\"start\" style=\"fill:var(--ink2);font-size:14px;font-weight:400\">teacher가 토큰마다 채점</text><text x=\"524\" y=\"170\" text-anchor=\"start\" style=\"fill:var(--ink2);font-size:14px;font-weight:400\">식은 RL loss와 같은 꼴</text></g><line x1=\"738\" y1=\"135\" x2=\"760\" y2=\"135\" style=\"stroke:var(--wire);stroke-width:1.5\" marker-end=\"url(#w8arr)\"/><g class=\"a\" style=\"--d:1.0\"><rect x=\"762\" y=\"40\" width=\"228\" height=\"190\" rx=\"12\" style=\"fill:var(--green-s);stroke:var(--green);stroke-width:1.5\"/><text x=\"778\" y=\"72\" text-anchor=\"start\" style=\"fill:var(--green);font-size:15px;font-weight:800\">④ 결과</text><text x=\"778\" y=\"104\" text-anchor=\"start\" style=\"fill:var(--ink);font-size:19px;font-weight:800\">Table 7</text><text x=\"778\" y=\"146\" text-anchor=\"start\" style=\"fill:var(--ink2);font-size:14px;font-weight:400\">teacher 수준 대부분 회복</text><text x=\"778\" y=\"170\" text-anchor=\"start\" style=\"fill:var(--ink2);font-size:14px;font-weight:400\">RL teacher 없는 곳만 하락</text></g><text x=\"0\" y=\"22\" text-anchor=\"start\" style=\"fill:var(--muted);font-size:14px;font-weight:400\">MiMo(7B) → MiMo-V2-Flash(309B MoE) 후학습</text><g class=\"a\" style=\"--d:1.3\"><rect x=\"0\" y=\"250\" width=\"990\" height=\"40\" rx=\"8\" style=\"fill:var(--gray-s)\"/><text x=\"16\" y=\"276\" text-anchor=\"start\" style=\"fill:var(--ink2);font-size:14px;font-weight:400\">그 외 담당 범위: MiMo SFT → RL 레시피 · Flash SFT(num-zeros) · 부록 C Context Management</text></g></svg>",
+   "evidence": "<p><span class=\"ev-chip\" data-ev=\"orig\">원문</span> see-saw 정의: “capability imbalance, where improving one skill causes regressions in others” — Flash §4.1.</p><p><span class=\"ev-chip\" data-ev=\"orig\">원문</span> ① Flash §4.1 · MiMo §3.6 · Qwen3 Table 22. ② Flash §4.1 Fig. 3. ③ Flash §4.4 식 (5)–(9). ④ Flash Table 7.</p><p>범위: 스터디 이슈 #200 [Post-training]. On-policy distillation 이론은 Background, 도메인 teacher RL은 Alignment & RL 파트.</p>",
    "sources": [
     {
      "label": "MiMo-V2-Flash §4.1 (p.11)",
@@ -85,96 +95,114 @@
      "url": "https://arxiv.org/pdf/2505.07608v2#page=18"
     }
    ],
-   "ids": "Post-training 범위",
+   "ids": "Post-training · 큰 그림",
    "part": "main",
    "layout": "wide",
-   "src_visible": 1
+   "src_visible": 2
+  },
+  {
+   "key": "concepts",
+   "kind": "intro",
+   "seconds": 60,
+   "term": "핵심 개념",
+   "section": "0",
+   "section_label": "큰 그림",
+   "title": "핵심 개념: 오늘 필요한 용어는 다섯 개다",
+   "body": "<p>뒤에서 하나씩 자세히 봅니다. 지금은 뜻만.</p>",
+   "visual": "<div class=\"table-wrap\" data-main><table class=\"tbl\"><thead><tr><th>용어</th><th>한 줄 뜻</th><th>자세히</th></tr></thead><tbody><tr><td data-label=\"용어\">see-saw effect</td><td data-label=\"한 줄 뜻\">한 능력을 올리면 다른 능력이 떨어지는 현상</td><td data-label=\"자세히\">① [[@mimo-interfere]] · [[@seesaw]]</td></tr><tr><td data-label=\"용어\">On-policy distillation</td><td data-label=\"한 줄 뜻\">student가 <b>직접 쓴 답</b>을 teacher가 채점해 배우는 증류</td><td data-label=\"자세히\">② [[@four-ways]]</td></tr><tr><td data-label=\"용어\" class=\"em\">MOPD</td><td data-label=\"한 줄 뜻\" class=\"em\">도메인별 teacher 여럿 + On-policy distillation</td><td data-label=\"자세히\" class=\"em\">② [[@mopd-stages]]</td></tr><tr><td data-label=\"용어\">ORM</td><td data-label=\"한 줄 뜻\">응답 끝에 정답 여부로 점수 하나 (Outcome Reward Model)</td><td data-label=\"자세히\">③ [[@token-score]]</td></tr><tr><td data-label=\"용어\">Reverse KL</td><td data-label=\"한 줄 뜻\">student가 쓴 토큰에서 teacher와의 차이. 미분하면 RL loss 꼴</td><td data-label=\"자세히\">③ [[@eq56]]</td></tr></tbody></table></div>",
+   "evidence": "<p><span class=\"ev-chip\" data-ev=\"orig\">원문</span> MOPD 정의 Flash §4.1, Reverse KL loss 식 (5) §4.4, ORM은 식 (9)의 \\(\\hat{A}_{\\text{ORM}}\\). <span class=\"ev-chip\" data-ev=\"interp\">해석</span> '한 줄 뜻'은 발표자 요약.</p>",
+   "sources": [
+    {
+     "label": "MiMo-V2-Flash §4.1 · §4.4",
+     "url": "https://arxiv.org/pdf/2601.02780v2#page=11"
+    }
+   ],
+   "ids": "Post-training · 핵심 개념",
+   "part": "main",
+   "layout": "wide",
+   "src_visible": 2
   },
   {
    "key": "mimo-sft-rl",
    "kind": "result",
-   "seconds": 70,
-   "term": "RL-Zero vs SFT → RL",
-   "section": "2",
-   "section_label": "MiMo가 겪은 문제",
-   "title": "RL-Zero vs SFT → RL: 바로 RL하면 빨리 오르고, SFT를 거치면 더 높이 간다",
-   "body": "<p>MiMo는 두 갈래로 만들었습니다. Base에서 바로 RL한 <dfn>RL-Zero</dfn>, SFT 후 RL한 <dfn>RL</dfn>.</p>",
-   "visual": "<div class=\"table-wrap\" data-main><table class=\"tbl\"><thead><tr><th>Benchmark</th><th>Base</th><th>RL-Zero</th><th>SFT</th><th>SFT → RL</th></tr></thead><tbody><tr><td data-label=\"Benchmark\">AIME 2024</td><td data-label=\"Base\">32.9</td><td data-label=\"RL-Zero\">56.4</td><td data-label=\"SFT\">58.7</td><td data-label=\"SFT → RL\" class=\"em\"><b>68.2</b></td></tr><tr><td data-label=\"Benchmark\">AIME 2025</td><td data-label=\"Base\">24.3</td><td data-label=\"RL-Zero\">46.3</td><td data-label=\"SFT\">44.3</td><td data-label=\"SFT → RL\" class=\"em\"><b>55.4</b></td></tr><tr><td data-label=\"Benchmark\">LiveCodeBench v5</td><td data-label=\"Base\">32.9</td><td data-label=\"RL-Zero\">49.1</td><td data-label=\"SFT\">52.3</td><td data-label=\"SFT → RL\" class=\"em\"><b>57.8</b></td></tr><tr><td data-label=\"Benchmark\">LiveCodeBench v6</td><td data-label=\"Base\">29.1</td><td data-label=\"RL-Zero\">42.9</td><td data-label=\"SFT\">45.5</td><td data-label=\"SFT → RL\" class=\"em\"><b>49.3</b></td></tr></tbody></table></div><p class=\"cond\"><span class=\"ev-chip\" data-ev=\"orig\">저자</span> Base에서 RL하면 상승폭이 크지만, SFT 모델에서 RL해야 천장이 더 높다. 형식만 맞추는 가벼운 SFT(LiteSFT)는 500 step 만에 RL-Zero에 추월당했고, SFT 데이터를 500K → 6M으로 늘려도 이후 RL 잠재력은 줄지 않았다.</p>",
-   "evidence": "<p><span class=\"ev-chip\" data-ev=\"table\">표</span> MiMo Table 5 (MATH500 행 생략). Table 6: SFT-500K AIME24 58.7 → SFT-6M 68.3, RL-0530(48K 생성 길이) 80.1.</p><p><span class=\"ev-chip\" data-ev=\"orig\">원문</span> MiMo §3.6 SFT for Format Alignment · Impact of SFT Data Scaling (Fig. 7, Table 6).</p>",
+   "seconds": 60,
+   "term": "SFT → RL",
+   "section": "1",
+   "section_label": "① 문제",
+   "title": "SFT → RL: SFT를 거친 RL이 최종 점수가 가장 높다",
+   "body": "<p>Base에서 바로 RL한 <dfn>RL-Zero</dfn>도 크게 오르지만, 세 벤치마크 모두 SFT 후 RL이 1위입니다.</p>",
+   "visual": "<svg class=\"w8svg\" viewBox=\"0 0 1000 340\" role=\"img\" aria-label=\"MiMo Table 5 막대 그래프. 세 벤치마크 모두 SFT 후 RL이 가장 높음\" data-main><defs><marker id=\"w8arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" style=\"fill:var(--wire)\"/></marker></defs><line x1=\"60\" y1=\"300\" x2=\"980\" y2=\"300\" style=\"stroke:var(--line);stroke-width:1\"/><line x1=\"60\" y1=\"232.0\" x2=\"980\" y2=\"232.0\" style=\"stroke:var(--line);stroke-width:0.6;stroke-dasharray:3 4\"/><text x=\"52\" y=\"237.0\" text-anchor=\"end\" style=\"fill:var(--muted);font-size:12px;font-weight:400\">20</text><line x1=\"60\" y1=\"164.0\" x2=\"980\" y2=\"164.0\" style=\"stroke:var(--line);stroke-width:0.6;stroke-dasharray:3 4\"/><text x=\"52\" y=\"169.0\" text-anchor=\"end\" style=\"fill:var(--muted);font-size:12px;font-weight:400\">40</text><line x1=\"60\" y1=\"96.0\" x2=\"980\" y2=\"96.0\" style=\"stroke:var(--line);stroke-width:0.6;stroke-dasharray:3 4\"/><text x=\"52\" y=\"101.0\" text-anchor=\"end\" style=\"fill:var(--muted);font-size:12px;font-weight:400\">60</text><rect x=\"100\" y=\"188.14000000000001\" width=\"46\" height=\"111.85999999999999\" rx=\"3\" style=\"fill:var(--faint);--d:0.15\" class=\"gv\"/><text x=\"123\" y=\"180.14000000000001\" text-anchor=\"middle\" style=\"fill:var(--ink2);font-size:12px;font-weight:400;--d:0.55\" class=\"a\">32.9</text><rect x=\"158\" y=\"108.24000000000001\" width=\"46\" height=\"191.76\" rx=\"3\" style=\"fill:var(--blue);--d:0.22999999999999998\" class=\"gv\"/><text x=\"181\" y=\"100.24000000000001\" text-anchor=\"middle\" style=\"fill:var(--ink2);font-size:12px;font-weight:400;--d:0.63\" class=\"a\">56.4</text><rect x=\"216\" y=\"100.41999999999999\" width=\"46\" height=\"199.58\" rx=\"3\" style=\"fill:var(--muted);--d:0.31\" class=\"gv\"/><text x=\"239\" y=\"92.41999999999999\" text-anchor=\"middle\" style=\"fill:var(--ink2);font-size:12px;font-weight:400;--d:0.71\" class=\"a\">58.7</text><rect x=\"274\" y=\"68.12\" width=\"46\" height=\"231.88\" rx=\"3\" style=\"fill:var(--orange);--d:0.39\" class=\"gv\"/><text x=\"297\" y=\"60.120000000000005\" text-anchor=\"middle\" style=\"fill:var(--orange);font-size:14px;font-weight:700;--d:0.79\" class=\"a\">68.2</text><text x=\"210\" y=\"326\" text-anchor=\"middle\" style=\"fill:var(--ink);font-size:15px;font-weight:600\">AIME 2024</text><rect x=\"400\" y=\"217.38\" width=\"46\" height=\"82.62\" rx=\"3\" style=\"fill:var(--faint);--d:0.5\" class=\"gv\"/><text x=\"423\" y=\"209.38\" text-anchor=\"middle\" style=\"fill:var(--ink2);font-size:12px;font-weight:400;--d:0.9\" class=\"a\">24.3</text><rect x=\"458\" y=\"142.58\" width=\"46\" height=\"157.42\" rx=\"3\" style=\"fill:var(--blue);--d:0.58\" class=\"gv\"/><text x=\"481\" y=\"134.58\" text-anchor=\"middle\" style=\"fill:var(--ink2);font-size:12px;font-weight:400;--d:0.98\" class=\"a\">46.3</text><rect x=\"516\" y=\"149.38000000000002\" width=\"46\" height=\"150.61999999999998\" rx=\"3\" style=\"fill:var(--muted);--d:0.66\" class=\"gv\"/><text x=\"539\" y=\"141.38000000000002\" text-anchor=\"middle\" style=\"fill:var(--ink2);font-size:12px;font-weight:400;--d:1.06\" class=\"a\">44.3</text><rect x=\"574\" y=\"111.64000000000001\" width=\"46\" height=\"188.35999999999999\" rx=\"3\" style=\"fill:var(--orange);--d:0.74\" class=\"gv\"/><text x=\"597\" y=\"103.64000000000001\" text-anchor=\"middle\" style=\"fill:var(--orange);font-size:14px;font-weight:700;--d:1.1400000000000001\" class=\"a\">55.4</text><text x=\"510\" y=\"326\" text-anchor=\"middle\" style=\"fill:var(--ink);font-size:15px;font-weight:600\">AIME 2025</text><rect x=\"700\" y=\"188.14000000000001\" width=\"46\" height=\"111.85999999999999\" rx=\"3\" style=\"fill:var(--faint);--d:0.85\" class=\"gv\"/><text x=\"723\" y=\"180.14000000000001\" text-anchor=\"middle\" style=\"fill:var(--ink2);font-size:12px;font-weight:400;--d:1.25\" class=\"a\">32.9</text><rect x=\"758\" y=\"133.06\" width=\"46\" height=\"166.94\" rx=\"3\" style=\"fill:var(--blue);--d:0.9299999999999999\" class=\"gv\"/><text x=\"781\" y=\"125.06\" text-anchor=\"middle\" style=\"fill:var(--ink2);font-size:12px;font-weight:400;--d:1.33\" class=\"a\">49.1</text><rect x=\"816\" y=\"122.18\" width=\"46\" height=\"177.82\" rx=\"3\" style=\"fill:var(--muted);--d:1.01\" class=\"gv\"/><text x=\"839\" y=\"114.18\" text-anchor=\"middle\" style=\"fill:var(--ink2);font-size:12px;font-weight:400;--d:1.4100000000000001\" class=\"a\">52.3</text><rect x=\"874\" y=\"103.48000000000002\" width=\"46\" height=\"196.51999999999998\" rx=\"3\" style=\"fill:var(--orange);--d:1.0899999999999999\" class=\"gv\"/><text x=\"897\" y=\"95.48000000000002\" text-anchor=\"middle\" style=\"fill:var(--orange);font-size:14px;font-weight:700;--d:1.4899999999999998\" class=\"a\">57.8</text><text x=\"810\" y=\"326\" text-anchor=\"middle\" style=\"fill:var(--ink);font-size:15px;font-weight:600\">LiveCodeBench v5</text><rect x=\"620\" y=\"6\" width=\"14\" height=\"14\" rx=\"2\" style=\"fill:var(--faint)\"/><text x=\"640\" y=\"18\" text-anchor=\"start\" style=\"fill:var(--ink2);font-size:13px;font-weight:400\">Base</text><rect x=\"712\" y=\"6\" width=\"14\" height=\"14\" rx=\"2\" style=\"fill:var(--blue)\"/><text x=\"732\" y=\"18\" text-anchor=\"start\" style=\"fill:var(--ink2);font-size:13px;font-weight:400\">RL-Zero</text><rect x=\"804\" y=\"6\" width=\"14\" height=\"14\" rx=\"2\" style=\"fill:var(--muted)\"/><text x=\"824\" y=\"18\" text-anchor=\"start\" style=\"fill:var(--ink2);font-size:13px;font-weight:400\">SFT</text><rect x=\"896\" y=\"6\" width=\"14\" height=\"14\" rx=\"2\" style=\"fill:var(--orange)\"/><text x=\"916\" y=\"18\" text-anchor=\"start\" style=\"fill:var(--ink2);font-size:13px;font-weight:400\">SFT → RL</text></svg><p class=\"cond\"><span class=\"ev-chip\" data-ev=\"orig\">저자</span> 바로 RL하면 상승폭이 크고, SFT를 거치면 천장이 높다. 형식만 맞춘 가벼운 SFT는 실패, SFT 500K → 6M 확대는 이득.</p>",
+   "evidence": "<p><span class=\"ev-chip\" data-ev=\"table\">표</span> MiMo Table 5에서 AIME 2024 · AIME 2025 · LiveCodeBench v5 세 행만 그렸습니다(MATH500 · LCB v6 생략, v6도 같은 순서: 29.1 · 42.9 · 45.5 · 49.3).</p><p><span class=\"ev-chip\" data-ev=\"orig\">원문</span> §3.6 SFT for Format Alignment(Fig. 7: LiteSFT가 500 step 만에 RL-Zero에 추월) · Impact of SFT Data Scaling(Table 6: AIME24 58.7 → 68.3).</p>",
    "sources": [
     {
-     "label": "MiMo Table 5 · §3.5.2",
+     "label": "MiMo Table 5 (p.18)",
      "url": "https://arxiv.org/pdf/2505.07608v2#page=18"
     },
     {
-     "label": "MiMo §3.6 · Fig. 7 · Table 6",
-     "url": "https://arxiv.org/pdf/2505.07608v2#page=18"
+     "label": "MiMo §3.6 · Table 6",
+     "url": "https://arxiv.org/pdf/2505.07608v2#page=19"
     }
    ],
-   "ids": "MiMo · RL-Zero vs SFT",
+   "ids": "MiMo · Table 5",
    "part": "main",
    "layout": "wide",
-   "src_visible": 1
+   "src_visible": 2
   },
   {
    "key": "mimo-interfere",
    "kind": "mechanism",
-   "seconds": 80,
+   "seconds": 70,
    "term": "Interference Between Different Domains",
-   "section": "2",
-   "section_label": "MiMo가 겪은 문제",
-   "title": "Interference Between Different Domains: 한 RL에 수학과 코드를 섞으면 서로 다툰다",
-   "body": "<p>§3.6의 다섯 교훈 중 오늘 질문이 나오는 곳은 두 번째 줄입니다.</p>",
-   "visual": "<div class=\"table-wrap\" data-main><table class=\"tbl\"><thead><tr><th>§3.6 교훈</th><th>관찰</th><th>한 줄 의미</th></tr></thead><tbody><tr><td data-label=\"§3.6 교훈\">SFT for Format Alignment</td><td data-label=\"관찰\">LiteSFT는 RL-Zero보다 시작만 높고 결국 뒤처짐</td><td data-label=\"한 줄 의미\">SFT는 두꺼워야 한다</td></tr><tr><td data-label=\"§3.6 교훈\" class=\"em\"><b>Interference Between Different Domains</b></td><td data-label=\"관찰\" class=\"em\">RL-Zero 2000–2500 step: 코드는 계속 오르는데 수학은 흔들리며 하락. SFT 후 RL은 둘 다 상승</td><td data-label=\"한 줄 의미\" class=\"em\"><b>한 RL 안에서 도메인끼리 간섭</b></td></tr><tr><td data-label=\"§3.6 교훈\">Language Mixing Penalty</td><td data-label=\"관찰\">중·영 혼용 패널티가 '항상 영어로' 같은 hacking 유발</td><td data-label=\"한 줄 의미\">보상으로 다 못 고친다</td></tr><tr><td data-label=\"§3.6 교훈\">Impact of SFT Data Scaling</td><td data-label=\"관찰\">SFT 500K → 6M, RL 잠재력 유지</td><td data-label=\"한 줄 의미\">SFT는 많을수록 좋았다</td></tr><tr><td data-label=\"§3.6 교훈\">On-Policy RL + 길이 확장</td><td data-label=\"관찰\">생성 길이 32K → 38K → 48K</td><td data-label=\"한 줄 의미\">길이 예산도 스케일 축</td></tr></tbody></table></div><p class=\"cond\"><span class=\"ev-chip\" data-ev=\"orig\">저자</span> 원인은 수학 보상의 hacking(코드는 test case라 어렵다). 처방은 \"더 좋은 수학 문제 세트\" 한 줄.</p>",
-   "evidence": "<p><span class=\"ev-chip\" data-ev=\"orig\">원문</span> “Between training steps 2000 and 2500, the model exhibits continuous improvement on code problems, while its performance on mathematical reasoning tasks fluctuates and declines.” — MiMo §3.6</p><p><span class=\"ev-chip\" data-ev=\"interp\">해석</span> MiMo는 한 RL 안에서 도메인을 섞었고, 간섭이 생겼을 때 데이터 품질로 대응했습니다. 학습 구조 자체를 바꾼 것은 Flash입니다.</p>",
+   "section": "1",
+   "section_label": "① 문제",
+   "title": "Interference Between Different Domains: 한 RL에 섞으니 코드는 오르고 수학은 떨어졌다",
+   "body": "<p>MiMo §3.6의 교훈 다섯 개 중 하나입니다. 오늘 질문은 여기서 출발합니다.</p>",
+   "visual": "<svg class=\"w8svg\" style=\"max-height:225px\" viewBox=\"0 0 1010 285\" role=\"img\" aria-label=\"모식도: 2000~2500 step에서 코드 점수는 오르고 수학 점수는 흔들리며 떨어짐\" data-main><defs><marker id=\"w8arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" style=\"fill:var(--wire)\"/></marker></defs><line x1=\"80\" y1=\"250\" x2=\"960\" y2=\"250\" style=\"stroke:var(--line);stroke-width:1\"/><line x1=\"80\" y1=\"30\" x2=\"80\" y2=\"250\" style=\"stroke:var(--line);stroke-width:1\"/><text x=\"80\" y=\"274\" text-anchor=\"middle\" style=\"fill:var(--muted);font-size:12px;font-weight:400\">0</text><text x=\"740\" y=\"274\" text-anchor=\"middle\" style=\"fill:var(--muted);font-size:12px;font-weight:400\">2000</text><text x=\"940\" y=\"274\" text-anchor=\"middle\" style=\"fill:var(--muted);font-size:12px;font-weight:400\">2500 step</text><rect x=\"740\" y=\"30\" width=\"200\" height=\"220\" rx=\"0\" style=\"fill:var(--orange-s)\"/><text x=\"840\" y=\"50\" text-anchor=\"middle\" style=\"fill:var(--orange);font-size:14px;font-weight:700\">간섭 구간</text><path d=\"M80,230 C300,170 500,120 740,95 S900,60 940,52\" style=\"fill:none;stroke:var(--blue);stroke-width:3.5;stroke-dasharray:1200;stroke-dashoffset:0\" class=\"a\"/><path d=\"M80,235 C300,160 500,110 740,90 L770,115 L800,82 L830,125 L860,100 L890,140 L940,150\" style=\"fill:none;stroke:var(--red);stroke-width:3.5;--d:.4\" class=\"a\"/><text x=\"950\" y=\"50\" text-anchor=\"start\" style=\"fill:var(--blue);font-size:16px;font-weight:700;--d:0.3\" class=\"a\">코드 ↑</text><text x=\"950\" y=\"156\" text-anchor=\"start\" style=\"fill:var(--red);font-size:16px;font-weight:700;--d:0.6\" class=\"a\">수학 ↓</text><text x=\"90\" y=\"24\" text-anchor=\"start\" style=\"fill:var(--muted);font-size:13px;font-weight:400\">RL-Zero 학습 곡선 (모식도)</text></svg><blockquote class=\"w8q\" lang=\"en\">“Between training steps 2000 and 2500, the model exhibits continuous improvement on code problems, while its performance on mathematical reasoning tasks fluctuates and declines.”<cite>MiMo §3.6 (p.18–19)</cite></blockquote>",
+   "evidence": "<p><span class=\"ev-chip\" data-ev=\"illus\">모식도</span> 곡선 모양은 원문 문장을 그린 것으로 Fig. 수치가 아닙니다. 저자는 원인을 수학 보상의 hacking으로 보고, SFT 후 RL에서는 두 도메인 모두 올랐다고 씁니다.</p><p><span class=\"ev-chip\" data-ev=\"orig\">원문</span> 저자 처방: “the critical need for high-quality mathematical problem sets”. 나머지 교훈: SFT for Format Alignment · Language Mixing Penalty · Impact of SFT Data Scaling · On-Policy RL with Extended Generation Budget(32K → 38K → 48K).</p><p><span class=\"ev-chip\" data-ev=\"interp\">해석</span> MiMo는 데이터로 대응했고, 학습 구조를 바꾼 건 Flash입니다.</p>",
    "sources": [
     {
-     "label": "MiMo §3.6 (p.18–20)",
+     "label": "MiMo §3.6 (p.18–19)",
      "url": "https://arxiv.org/pdf/2505.07608v2#page=18"
     }
    ],
-   "ids": "MiMo · §3.6 Discussion",
+   "ids": "MiMo · §3.6 간섭",
    "part": "main",
    "layout": "wide",
-   "src_visible": 1
+   "src_visible": 2
   },
   {
    "key": "seesaw",
    "kind": "result",
-   "seconds": 70,
-   "term": "see-saw effect",
-   "section": "3",
-   "section_label": "문제 정의",
-   "title": "see-saw effect: 한 능력을 올리면 다른 능력이 떨어진다 — Qwen3도 같은 표를 냈다",
-   "body": "<p>Flash §4.1은 이 현상을 <dfn>capability imbalance(see-saw)</dfn>라고 부르며 후학습의 첫 번째 문제로 꼽습니다.</p>",
-   "visual": "<div class=\"table-wrap\" data-main><table class=\"tbl\"><thead><tr><th>Qwen3-32B (Thinking)</th><th>Stage 2 Reasoning RL</th><th>Stage 4 General RL 후</th><th>변화</th></tr></thead><tbody><tr><td data-label=\"Qwen3-32B (Thinking)\">ToolUse*</td><td data-label=\"Stage 2 Reasoning RL\">63.3</td><td data-label=\"Stage 4 General RL 후\">85.5</td><td data-label=\"변화\">+22.2</td></tr><tr><td data-label=\"Qwen3-32B (Thinking)\">IFEval strict prompt</td><td data-label=\"Stage 2 Reasoning RL\">73.0</td><td data-label=\"Stage 4 General RL 후\">85.0</td><td data-label=\"변화\">+12.0</td></tr><tr><td data-label=\"Qwen3-32B (Thinking)\" class=\"em\"><b>AIME'24</b></td><td data-label=\"Stage 2 Reasoning RL\" class=\"em\">83.8</td><td data-label=\"Stage 4 General RL 후\" class=\"em\">81.4</td><td data-label=\"변화\" class=\"em\"><b>−2.4</b></td></tr><tr><td data-label=\"Qwen3-32B (Thinking)\" class=\"em\"><b>LiveCodeBench v5</b></td><td data-label=\"Stage 2 Reasoning RL\" class=\"em\">68.4</td><td data-label=\"Stage 4 General RL 후\" class=\"em\">65.7</td><td data-label=\"변화\" class=\"em\"><b>−2.7</b></td></tr></tbody></table></div><p class=\"cond\"><span class=\"ev-chip\" data-ev=\"orig\">Qwen3 저자</span> 일반 과제로 넓게 학습하면서 어려운 문제의 전문 능력이 떨어진 것으로 추정하며, 범용성을 위해 이 trade-off를 받아들였다. * 사내 벤치마크.</p>",
-   "evidence": "<p><span class=\"ev-chip\" data-ev=\"table\">표</span> Qwen3 Table 22에서 Stage 2와 Stage 4(Thinking 열)만 옮겼습니다. 변화 열은 발표자 계산. Stage 3 값과 Non-thinking 열은 생략.</p><p><span class=\"ev-chip\" data-ev=\"orig\">원문</span> Flash §4.1: “capability imbalance, where improving one skill causes regressions in others (the ‘see-saw’ effect), and learning inefficiency …”</p>",
+   "seconds": 60,
+   "term": "Qwen3",
+   "section": "1",
+   "section_label": "① 문제",
+   "title": "Qwen3: 일반 능력을 더 학습하니 수학 · 코드가 떨어졌다",
+   "body": "<p>W04에서 본 Qwen3도 같은 현상을 보고했습니다.</p>",
+   "visual": "<svg class=\"w8svg\" viewBox=\"0 0 1000 320\" role=\"img\" aria-label=\"Qwen3 Table 22 변화량 막대. 도구 사용과 지시 따르기는 오르고 AIME와 LiveCodeBench는 떨어짐\" data-main><defs><marker id=\"w8arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" style=\"fill:var(--wire)\"/></marker></defs><line x1=\"470\" y1=\"10\" x2=\"470\" y2=\"290\" style=\"stroke:var(--wire);stroke-width:1.2\"/><rect x=\"470\" y=\"18\" width=\"333.0\" height=\"24\" rx=\"3\" style=\"fill:var(--green);--d:0.15\" class=\"g\"/><text x=\"458\" y=\"35\" text-anchor=\"end\" style=\"fill:var(--ink);font-size:15px;font-weight:400\">ToolUse*</text><text x=\"811.0\" y=\"35\" text-anchor=\"start\" style=\"fill:var(--green);font-size:14px;font-weight:700;--d:0.55\" class=\"a\">+22.2  (63.3 → 85.5)</text><rect x=\"470\" y=\"58\" width=\"180.0\" height=\"24\" rx=\"3\" style=\"fill:var(--green);--d:0.27\" class=\"g\"/><text x=\"458\" y=\"75\" text-anchor=\"end\" style=\"fill:var(--ink);font-size:15px;font-weight:400\">IFEval strict</text><text x=\"658.0\" y=\"75\" text-anchor=\"start\" style=\"fill:var(--green);font-size:14px;font-weight:700;--d:0.67\" class=\"a\">+12.0  (73.0 → 85.0)</text><rect x=\"470\" y=\"98\" width=\"105.0\" height=\"24\" rx=\"3\" style=\"fill:var(--green);--d:0.39\" class=\"g\"/><text x=\"458\" y=\"115\" text-anchor=\"end\" style=\"fill:var(--ink);font-size:15px;font-weight:400\">Arena-Hard</text><text x=\"583.0\" y=\"115\" text-anchor=\"start\" style=\"fill:var(--green);font-size:14px;font-weight:700;--d:0.79\" class=\"a\">+7.0  (86.8 → 93.8)</text><rect x=\"462.5\" y=\"138\" width=\"7.5\" height=\"24\" rx=\"3\" style=\"fill:var(--red);--d:0.51\" class=\"gr\"/><text x=\"452.5\" y=\"155\" text-anchor=\"end\" style=\"fill:var(--ink);font-size:15px;font-weight:600\">MMLU-Redux</text><text x=\"480\" y=\"155\" text-anchor=\"start\" style=\"fill:var(--red);font-size:14px;font-weight:700;--d:0.91\" class=\"a\">−0.5  (91.4 → 90.9)</text><rect x=\"464.0\" y=\"178\" width=\"6.0\" height=\"24\" rx=\"3\" style=\"fill:var(--red);--d:0.63\" class=\"gr\"/><text x=\"454.0\" y=\"195\" text-anchor=\"end\" style=\"fill:var(--ink);font-size:15px;font-weight:600\">GPQA-Diamond</text><text x=\"480\" y=\"195\" text-anchor=\"start\" style=\"fill:var(--red);font-size:14px;font-weight:700;--d:1.03\" class=\"a\">−0.4  (68.8 → 68.4)</text><rect x=\"434.0\" y=\"218\" width=\"36.0\" height=\"24\" rx=\"3\" style=\"fill:var(--red);--d:0.75\" class=\"gr\"/><text x=\"424.0\" y=\"235\" text-anchor=\"end\" style=\"fill:var(--ink);font-size:15px;font-weight:600\">AIME'24</text><text x=\"480\" y=\"235\" text-anchor=\"start\" style=\"fill:var(--red);font-size:14px;font-weight:700;--d:1.15\" class=\"a\">−2.4  (83.8 → 81.4)</text><rect x=\"429.5\" y=\"258\" width=\"40.5\" height=\"24\" rx=\"3\" style=\"fill:var(--red);--d:0.87\" class=\"gr\"/><text x=\"419.5\" y=\"275\" text-anchor=\"end\" style=\"fill:var(--ink);font-size:15px;font-weight:600\">LiveCodeBench v5</text><text x=\"480\" y=\"275\" text-anchor=\"start\" style=\"fill:var(--red);font-size:14px;font-weight:700;--d:1.27\" class=\"a\">−2.7  (68.4 → 65.7)</text><text x=\"476\" y=\"310\" text-anchor=\"middle\" style=\"fill:var(--muted);font-size:13px;font-weight:400\">Stage 2 Reasoning RL → Stage 4 General RL (Qwen3-32B, Thinking)</text></svg><p class=\"cond\"><span class=\"ev-chip\" data-ev=\"orig\">Qwen3 저자</span> 넓은 일반 과제를 학습하며 어려운 문제의 전문 능력이 떨어진 것으로 추정, 범용성을 위해 trade-off를 받아들였다. * 사내 벤치마크.</p>",
+   "evidence": "<p><span class=\"ev-chip\" data-ev=\"table\">표</span> Qwen3 Table 22, Thinking 열의 Stage 2 → Stage 4. 변화량은 발표자 계산. 생략: LiveBench · CounterFactQA · Multi-IF · LengthCtrl · BFCL · Non-thinking 열.</p>",
    "sources": [
     {
      "label": "Qwen3 Table 22 · §4.7",
      "url": "https://arxiv.org/abs/2505.09388"
-    },
-    {
-     "label": "MiMo-V2-Flash §4.1 (p.11)",
-     "url": "https://arxiv.org/pdf/2601.02780v2#page=11"
     }
    ],
-   "ids": "RQ · see-saw 정의",
+   "ids": "RQ · see-saw 사례",
    "part": "main",
    "layout": "wide",
-   "src_visible": 1
+   "src_visible": 2
   },
   {
    "key": "four-ways",
    "kind": "mechanism",
-   "seconds": 100,
-   "term": "여러 능력을 합치는 방식",
-   "section": "3",
-   "section_label": "문제 정의",
-   "title": "여러 능력을 합치는 방식: 크게 넷, 무엇을 합치느냐가 다르다",
-   "body": "<p>도메인별 전문 모델(expert)을 만든 뒤 하나로 모으는 방법들입니다.</p>",
-   "visual": "<div class=\"table-wrap\" data-main><table class=\"tbl\"><thead><tr><th>방식</th><th>무엇을 합치나</th><th>대표 사례</th><th>알려진 약점</th></tr></thead><tbody><tr><td data-label=\"방식\">① 순차 학습</td><td data-label=\"무엇을 합치나\">단계를 이어서 학습</td><td data-label=\"대표 사례\">Qwen3 4단계 (Stage 1→4)</td><td data-label=\"알려진 약점\">뒤 단계가 앞 능력을 깎음 (앞 장)</td></tr><tr><td data-label=\"방식\">② 오프라인 증류 SFT</td><td data-label=\"무엇을 합치나\">expert가 만든 <b>데이터</b></td><td data-label=\"대표 사례\">DeepSeek-V3 §5.1 (W06) · GLM-4.5 §3 self-distillation</td><td data-label=\"알려진 약점\">고정 데이터 → student가 자기 실수 상황을 못 배움</td></tr><tr><td data-label=\"방식\">③ 가중치 merge</td><td data-label=\"무엇을 합치나\">expert의 <b>파라미터</b></td><td data-label=\"대표 사례\">Command A §3.4.3 linear merge</td><td data-label=\"알려진 약점\">가중치 평균이라 능력 손실 가능</td></tr><tr><td data-label=\"방식\" class=\"em\">④ On-policy 증류</td><td data-label=\"무엇을 합치나\" class=\"em\">teacher의 <b>토큰별 판단</b></td><td data-label=\"대표 사례\" class=\"em\">Qwen3 strong-to-weak (teacher 1개) · <b>Flash MOPD (teacher 여러 개)</b></td><td data-label=\"알려진 약점\" class=\"em\">teacher 수준에 묶임</td></tr></tbody></table></div><p class=\"cond\"><span class=\"ev-chip\" data-ev=\"orig\">Flash 저자</span> ①③은 능력 간 trade-off가 생기고, ②는 정적 데이터라 exposure bias · 분포 불일치가 생긴다. 그래서 ④를 여러 teacher로 확장했다.</p>",
-   "evidence": "<p><span class=\"ev-chip\" data-ev=\"orig\">원문</span> Flash §4.1: “Rather than merging model parameters or generating static offline datasets from experts, we formulate multi-teacher knowledge integration as an on-policy reinforcement learning process.” / “Unlike parameter merging or sequential training, which often trade off capabilities …”</p><p><span class=\"ev-chip\" data-ev=\"orig\">원문</span> GLM-4.5 §3: Stage 1 Expert Training(Reasoning · Agent · General chat) → Stage 2 Unified Training에서 self-distillation으로 통합. Command A §3.4.3: 도메인 expert를 linear merge, 가중치는 수동 탐색(p.16). Qwen3 §4.5: 작은 모델은 off-policy → on-policy 증류, teacher는 Qwen3-32B 또는 235B-A22B.</p><p><span class=\"ev-chip\" data-ev=\"interp\">해석</span> '알려진 약점' 열의 ①③②는 Flash 저자의 주장이고, ④의 약점은 발표자 정리입니다.</p>",
+   "seconds": 90,
+   "term": "합치는 방식",
+   "section": "2",
+   "section_label": "② 해법",
+   "title": "합치는 방식: 순서 · 데이터 · 가중치 · 판단, 무엇을 합치느냐가 다르다",
+   "body": "<p>도메인별 expert를 만든 뒤 하나로 모으는 네 가지 길입니다. Flash는 ④를 teacher 여러 개로 넓혔습니다.</p>",
+   "visual": "<svg class=\"w8svg\" viewBox=\"0 0 1000 302\" role=\"img\" aria-label=\"여러 능력을 합치는 네 방식 도식\" data-main><defs><marker id=\"w8arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" style=\"fill:var(--wire)\"/></marker></defs><g class=\"a\" style=\"--d:0.1\"><rect x=\"0\" y=\"0\" width=\"235\" height=\"300\" rx=\"12\" style=\"fill:var(--gray-s);stroke:var(--line);stroke-width:1.5\"/><text x=\"16\" y=\"30\" text-anchor=\"start\" style=\"fill:var(--ink);font-size:17px;font-weight:800\">① 순차 학습</text><text x=\"16\" y=\"52\" text-anchor=\"start\" style=\"fill:var(--muted);font-size:13px;font-weight:400\">Qwen3 4단계</text><rect x=\"40\" y=\"80\" width=\"155\" height=\"32\" rx=\"8\" style=\"fill:var(--gray-s);stroke:var(--line);stroke-width:1.5\"/><text x=\"117.5\" y=\"101\" text-anchor=\"middle\" style=\"fill:var(--ink);font-size:13px;font-weight:600\">Stage A 학습</text><line x1=\"117\" y1=\"114\" x2=\"117\" y2=\"140\" style=\"stroke:var(--wire);stroke-width:1.5\" marker-end=\"url(#w8arr)\"/><rect x=\"40\" y=\"142\" width=\"155\" height=\"32\" rx=\"8\" style=\"fill:var(--gray-s);stroke:var(--line);stroke-width:1.5\"/><text x=\"117.5\" y=\"163\" text-anchor=\"middle\" style=\"fill:var(--ink);font-size:13px;font-weight:600\">Stage B 학습</text><line x1=\"117\" y1=\"176\" x2=\"117\" y2=\"202\" style=\"stroke:var(--wire);stroke-width:1.5\" marker-end=\"url(#w8arr)\"/><rect x=\"40\" y=\"204\" width=\"155\" height=\"32\" rx=\"8\" style=\"fill:var(--gray-s);stroke:var(--line);stroke-width:1.5\"/><text x=\"117.5\" y=\"225\" text-anchor=\"middle\" style=\"fill:var(--ink);font-size:13px;font-weight:600\">최종 모델</text><text x=\"117\" y=\"270\" text-anchor=\"middle\" style=\"fill:var(--red);font-size:13px;font-weight:600\">뒤 단계가 앞 능력을 깎음</text></g><g class=\"a\" style=\"--d:0.35\"><rect x=\"255\" y=\"0\" width=\"235\" height=\"300\" rx=\"12\" style=\"fill:var(--gray-s);stroke:var(--line);stroke-width:1.5\"/><text x=\"271\" y=\"30\" text-anchor=\"start\" style=\"fill:var(--ink);font-size:17px;font-weight:800\">② 데이터 합치기</text><text x=\"271\" y=\"52\" text-anchor=\"start\" style=\"fill:var(--muted);font-size:13px;font-weight:400\">오프라인 증류 SFT</text><rect x=\"270\" y=\"80\" width=\"95\" height=\"32\" rx=\"8\" style=\"fill:var(--gray-s);stroke:var(--line);stroke-width:1.5\"/><text x=\"317.5\" y=\"101\" text-anchor=\"middle\" style=\"fill:var(--ink);font-size:12px;font-weight:600\">expert A</text><rect x=\"380\" y=\"80\" width=\"95\" height=\"32\" rx=\"8\" style=\"fill:var(--gray-s);stroke:var(--line);stroke-width:1.5\"/><text x=\"427.5\" y=\"101\" text-anchor=\"middle\" style=\"fill:var(--ink);font-size:12px;font-weight:600\">expert B</text><line x1=\"317\" y1=\"114\" x2=\"360\" y2=\"140\" style=\"stroke:var(--wire);stroke-width:1.5\" marker-end=\"url(#w8arr)\"/><line x1=\"427\" y1=\"114\" x2=\"385\" y2=\"140\" style=\"stroke:var(--wire);stroke-width:1.5\" marker-end=\"url(#w8arr)\"/><rect x=\"295\" y=\"142\" width=\"155\" height=\"32\" rx=\"8\" style=\"fill:var(--gray-s);stroke:var(--line);stroke-width:1.5\"/><text x=\"372.5\" y=\"163\" text-anchor=\"middle\" style=\"fill:var(--ink);font-size:13px;font-weight:600\">고정 데이터셋</text><line x1=\"372\" y1=\"176\" x2=\"372\" y2=\"202\" style=\"stroke:var(--wire);stroke-width:1.5\" marker-end=\"url(#w8arr)\"/><rect x=\"295\" y=\"204\" width=\"155\" height=\"32\" rx=\"8\" style=\"fill:var(--gray-s);stroke:var(--line);stroke-width:1.5\"/><text x=\"372.5\" y=\"225\" text-anchor=\"middle\" style=\"fill:var(--ink);font-size:13px;font-weight:600\">SFT → 모델</text><text x=\"372\" y=\"262\" text-anchor=\"middle\" style=\"fill:var(--muted);font-size:12px;font-weight:400\">DeepSeek-V3 §5.1 · GLM-4.5</text><text x=\"372\" y=\"282\" text-anchor=\"middle\" style=\"fill:var(--red);font-size:13px;font-weight:600\">student 실수 상황은 못 배움</text></g><g class=\"a\" style=\"--d:0.6\"><rect x=\"510\" y=\"0\" width=\"235\" height=\"300\" rx=\"12\" style=\"fill:var(--gray-s);stroke:var(--line);stroke-width:1.5\"/><text x=\"526\" y=\"30\" text-anchor=\"start\" style=\"fill:var(--ink);font-size:17px;font-weight:800\">③ 가중치 합치기</text><text x=\"526\" y=\"52\" text-anchor=\"start\" style=\"fill:var(--muted);font-size:13px;font-weight:400\">linear merge</text><rect x=\"525\" y=\"80\" width=\"95\" height=\"32\" rx=\"8\" style=\"fill:var(--gray-s);stroke:var(--line);stroke-width:1.5\"/><text x=\"572.5\" y=\"101\" text-anchor=\"middle\" style=\"fill:var(--ink);font-size:12px;font-weight:600\">expert A</text><rect x=\"635\" y=\"80\" width=\"95\" height=\"32\" rx=\"8\" style=\"fill:var(--gray-s);stroke:var(--line);stroke-width:1.5\"/><text x=\"682.5\" y=\"101\" text-anchor=\"middle\" style=\"fill:var(--ink);font-size:12px;font-weight:600\">expert B</text><line x1=\"572\" y1=\"114\" x2=\"615\" y2=\"140\" style=\"stroke:var(--wire);stroke-width:1.5\" marker-end=\"url(#w8arr)\"/><line x1=\"682\" y1=\"114\" x2=\"640\" y2=\"140\" style=\"stroke:var(--wire);stroke-width:1.5\" marker-end=\"url(#w8arr)\"/><rect x=\"550\" y=\"142\" width=\"155\" height=\"32\" rx=\"8\" style=\"fill:var(--gray-s);stroke:var(--line);stroke-width:1.5\"/><text x=\"627.5\" y=\"163\" text-anchor=\"middle\" style=\"fill:var(--ink);font-size:13px;font-weight:600\">가중치 평균</text><line x1=\"627\" y1=\"176\" x2=\"627\" y2=\"202\" style=\"stroke:var(--wire);stroke-width:1.5\" marker-end=\"url(#w8arr)\"/><rect x=\"550\" y=\"204\" width=\"155\" height=\"32\" rx=\"8\" style=\"fill:var(--gray-s);stroke:var(--line);stroke-width:1.5\"/><text x=\"627.5\" y=\"225\" text-anchor=\"middle\" style=\"fill:var(--ink);font-size:13px;font-weight:600\">모델</text><text x=\"627\" y=\"262\" text-anchor=\"middle\" style=\"fill:var(--muted);font-size:12px;font-weight:400\">Command A §3.4.3</text><text x=\"627\" y=\"282\" text-anchor=\"middle\" style=\"fill:var(--red);font-size:13px;font-weight:600\">능력 간 trade-off</text></g><g class=\"a\" style=\"--d:0.85\"><rect x=\"765\" y=\"0\" width=\"235\" height=\"300\" rx=\"12\" style=\"fill:var(--orange-s);stroke:var(--orange);stroke-width:1.5\"/><text x=\"781\" y=\"30\" text-anchor=\"start\" style=\"fill:var(--ink);font-size:17px;font-weight:800\">④ 판단 합치기</text><text x=\"781\" y=\"52\" text-anchor=\"start\" style=\"fill:var(--muted);font-size:13px;font-weight:400\">on-policy 증류</text><rect x=\"805\" y=\"80\" width=\"155\" height=\"32\" rx=\"8\" style=\"fill:var(--orange-s);stroke:var(--orange);stroke-width:1.5\"/><text x=\"882.5\" y=\"101\" text-anchor=\"middle\" style=\"fill:var(--ink);font-size:13px;font-weight:600\">student가 답 작성</text><line x1=\"882\" y1=\"114\" x2=\"882\" y2=\"140\" style=\"stroke:var(--wire);stroke-width:1.5\" marker-end=\"url(#w8arr)\"/><rect x=\"780\" y=\"142\" width=\"95\" height=\"32\" rx=\"8\" style=\"fill:var(--gray-s);stroke:var(--line);stroke-width:1.5\"/><text x=\"827.5\" y=\"163\" text-anchor=\"middle\" style=\"fill:var(--ink);font-size:12px;font-weight:600\">teacher A</text><rect x=\"890\" y=\"142\" width=\"95\" height=\"32\" rx=\"8\" style=\"fill:var(--gray-s);stroke:var(--line);stroke-width:1.5\"/><text x=\"937.5\" y=\"163\" text-anchor=\"middle\" style=\"fill:var(--ink);font-size:12px;font-weight:600\">teacher B</text><line x1=\"882\" y1=\"176\" x2=\"882\" y2=\"202\" style=\"stroke:var(--wire);stroke-width:1.5\" marker-end=\"url(#w8arr)\"/><rect x=\"805\" y=\"204\" width=\"155\" height=\"32\" rx=\"8\" style=\"fill:var(--orange-s);stroke:var(--orange);stroke-width:1.5\"/><text x=\"882.5\" y=\"225\" text-anchor=\"middle\" style=\"fill:var(--ink);font-size:13px;font-weight:600\">토큰별 점수로 학습</text><text x=\"882\" y=\"262\" text-anchor=\"middle\" style=\"fill:var(--muted);font-size:12px;font-weight:400\">Qwen3(teacher 1) · Flash MOPD</text><text x=\"882\" y=\"282\" text-anchor=\"middle\" style=\"fill:var(--red);font-size:13px;font-weight:600\">teacher 수준에 묶임</text></g></svg><blockquote class=\"w8q\" lang=\"en\">“Unlike parameter merging or sequential training, which often trade off capabilities, MOPD preserves peak performance …”<cite>MiMo-V2-Flash §4.1 (p.12)</cite></blockquote>",
+   "evidence": "<p><span class=\"ev-chip\" data-ev=\"orig\">원문</span> Flash §4.1: “Rather than merging model parameters or generating static offline datasets from experts …” / off-policy 방식의 “exposure bias and distribution mismatch”.</p><p><span class=\"ev-chip\" data-ev=\"orig\">원문</span> GLM-4.5 §3: Expert Training(Reasoning · Agent · General chat) → Unified Training의 self-distillation. Command A §3.4.3: expert linear merge, 가중치 수동 탐색(p.16). DeepSeek-V3 §5.1: 도메인 expert → rejection sampling → SFT. Qwen3 §4.5: off-policy → on-policy 증류(teacher 하나).</p><p><span class=\"ev-chip\" data-ev=\"interp\">해석</span> 빨간 줄의 ①②③은 Flash 저자 주장, ④는 발표자 정리.</p>",
    "sources": [
     {
      "label": "MiMo-V2-Flash §4.1 (p.11–12)",
@@ -197,44 +225,48 @@
      "url": "https://arxiv.org/abs/2505.09388"
     }
    ],
-   "ids": "RQ · 다른 논문 접근 비교",
+   "ids": "RQ · 네 방식 비교",
    "part": "main",
    "layout": "wide",
-   "src_visible": 1
+   "src_visible": 2
   },
   {
    "key": "mopd-stages",
    "kind": "mechanism",
-   "seconds": 80,
+   "seconds": 75,
    "term": "MOPD",
-   "section": "4",
-   "section_label": "Flash의 답: MOPD",
-   "title": "MOPD: SFT → 도메인별 teacher RL → student가 teacher 여럿에게 배운다",
-   "body": "<p><dfn>MOPD(Multi-Teacher On-Policy Distillation)</dfn>는 Flash 후학습 전체를 3단계로 묶은 틀입니다.</p>",
-   "visual": "<div class=\"table-wrap\" data-main><table class=\"tbl\"><thead><tr><th>단계</th><th>무엇을 하나</th><th>목적</th></tr></thead><tbody><tr><td data-label=\"단계\">Stage 1 · SFT</td><td data-label=\"무엇을 하나\">수백만 샘플, thinking · non-thinking. 응답은 사내 도메인 전문 체크포인트가 생성</td><td data-label=\"목적\">지시 따르기 기본기</td></tr><tr><td data-label=\"단계\">Stage 2 · Domain-Specialized Training</td><td data-label=\"무엇을 하나\">도메인마다 따로 RL → teacher 여러 개 (search · coding · tool use · 수학 · 일반 추론 · safety)</td><td data-label=\"목적\">도메인별 최고 성능</td></tr><tr><td data-label=\"단계\" class=\"em\"><b>Stage 3 · Multi-Teacher OPD</b></td><td data-label=\"무엇을 하나\" class=\"em\">student가 직접 답을 쓰고, 그 질문 도메인의 teacher가 <b>토큰마다</b> 채점</td><td data-label=\"목적\" class=\"em\">능력을 하나로 합치기</td></tr></tbody></table></div><p class=\"cond\"><span class=\"ev-chip\" data-ev=\"orig\">저자</span> teacher는 RL 모델 · 다른 SFT 모델 · student 자신도 될 수 있고, 새 teacher를 쉽게 붙일 수 있다. distill된 student가 다시 Stage 2로 들어가 더 강한 teacher가 되는 순환도 가능.</p>",
-   "evidence": "<p><span class=\"ev-chip\" data-ev=\"orig\">원문</span> Flash §4.1 Fig. 3 · Modular and Scalable · Iterative Co-Evolution. Stage 2 상세(agentic · non-agentic RL)는 §4.3으로 Alignment & RL 파트 범위입니다.</p>",
+   "section": "2",
+   "section_label": "② 해법",
+   "title": "MOPD: 도메인마다 teacher를 따로 키우고, student 하나가 모두에게 배운다",
+   "body": "<p><dfn>MOPD(Multi-Teacher On-Policy Distillation)</dfn>는 Flash 후학습 전체를 묶은 3단계입니다.</p>",
+   "visual": "<svg class=\"w8svg\" viewBox=\"0 0 960 335\" role=\"img\" aria-label=\"MOPD 3단계 흐름: SFT에서 도메인별 teacher 여섯 개, 다시 student 하나로\" data-main><defs><marker id=\"w8arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" style=\"fill:var(--wire)\"/></marker></defs><g class=\"a\" style=\"--d:0.1\"><rect x=\"0\" y=\"110\" width=\"190\" height=\"90\" rx=\"12\" style=\"fill:var(--gray-s);stroke:var(--line);stroke-width:1.5\"/><text x=\"95\" y=\"145\" text-anchor=\"middle\" style=\"fill:var(--ink);font-size:17px;font-weight:800\">Stage 1 · SFT</text><text x=\"95\" y=\"172\" text-anchor=\"middle\" style=\"fill:var(--muted);font-size:13px;font-weight:400\">지시 따르기 기본기</text></g><g class=\"a\" style=\"--d:0.4\"><rect x=\"300\" y=\"10\" width=\"170\" height=\"38\" rx=\"8\" style=\"fill:var(--blue-s);stroke:var(--blue);stroke-width:1.5\"/><text x=\"385\" y=\"35\" text-anchor=\"middle\" style=\"fill:var(--blue);font-size:14px;font-weight:700\">teacher · 수학</text></g><line x1=\"192\" y1=\"155\" x2=\"298\" y2=\"29\" style=\"stroke:var(--line);stroke-width:1.2\"/><g class=\"a\" style=\"--d:0.48000000000000004\"><rect x=\"300\" y=\"60\" width=\"170\" height=\"38\" rx=\"8\" style=\"fill:var(--blue-s);stroke:var(--blue);stroke-width:1.5\"/><text x=\"385\" y=\"85\" text-anchor=\"middle\" style=\"fill:var(--blue);font-size:14px;font-weight:700\">teacher · 코드</text></g><line x1=\"192\" y1=\"155\" x2=\"298\" y2=\"79\" style=\"stroke:var(--line);stroke-width:1.2\"/><g class=\"a\" style=\"--d:0.56\"><rect x=\"300\" y=\"110\" width=\"170\" height=\"38\" rx=\"8\" style=\"fill:var(--blue-s);stroke:var(--blue);stroke-width:1.5\"/><text x=\"385\" y=\"135\" text-anchor=\"middle\" style=\"fill:var(--blue);font-size:14px;font-weight:700\">teacher · search</text></g><line x1=\"192\" y1=\"155\" x2=\"298\" y2=\"129\" style=\"stroke:var(--line);stroke-width:1.2\"/><g class=\"a\" style=\"--d:0.64\"><rect x=\"300\" y=\"160\" width=\"170\" height=\"38\" rx=\"8\" style=\"fill:var(--blue-s);stroke:var(--blue);stroke-width:1.5\"/><text x=\"385\" y=\"185\" text-anchor=\"middle\" style=\"fill:var(--blue);font-size:14px;font-weight:700\">teacher · tool use</text></g><line x1=\"192\" y1=\"155\" x2=\"298\" y2=\"179\" style=\"stroke:var(--line);stroke-width:1.2\"/><g class=\"a\" style=\"--d:0.72\"><rect x=\"300\" y=\"210\" width=\"170\" height=\"38\" rx=\"8\" style=\"fill:var(--blue-s);stroke:var(--blue);stroke-width:1.5\"/><text x=\"385\" y=\"235\" text-anchor=\"middle\" style=\"fill:var(--blue);font-size:14px;font-weight:700\">teacher · 일반 추론</text></g><line x1=\"192\" y1=\"155\" x2=\"298\" y2=\"229\" style=\"stroke:var(--line);stroke-width:1.2\"/><g class=\"a\" style=\"--d:0.8\"><rect x=\"300\" y=\"260\" width=\"170\" height=\"38\" rx=\"8\" style=\"fill:var(--blue-s);stroke:var(--blue);stroke-width:1.5\"/><text x=\"385\" y=\"285\" text-anchor=\"middle\" style=\"fill:var(--blue);font-size:14px;font-weight:700\">teacher · safety</text></g><line x1=\"192\" y1=\"155\" x2=\"298\" y2=\"279\" style=\"stroke:var(--line);stroke-width:1.2\"/><text x=\"385\" y=\"318\" text-anchor=\"middle\" style=\"fill:var(--muted);font-size:13px;font-weight:400\">Stage 2 · 도메인별 RL (Alignment 파트)</text><line x1=\"472\" y1=\"29\" x2=\"640\" y2=\"155\" style=\"stroke:var(--line);stroke-width:1.2\"/><line x1=\"472\" y1=\"79\" x2=\"640\" y2=\"155\" style=\"stroke:var(--line);stroke-width:1.2\"/><line x1=\"472\" y1=\"129\" x2=\"640\" y2=\"155\" style=\"stroke:var(--line);stroke-width:1.2\"/><line x1=\"472\" y1=\"179\" x2=\"640\" y2=\"155\" style=\"stroke:var(--line);stroke-width:1.2\"/><line x1=\"472\" y1=\"229\" x2=\"640\" y2=\"155\" style=\"stroke:var(--line);stroke-width:1.2\"/><line x1=\"472\" y1=\"279\" x2=\"640\" y2=\"155\" style=\"stroke:var(--line);stroke-width:1.2\"/><g class=\"a\" style=\"--d:1.1\"><rect x=\"642\" y=\"95\" width=\"300\" height=\"120\" rx=\"12\" style=\"fill:var(--orange-s);stroke:var(--orange);stroke-width:1.5\"/><text x=\"792\" y=\"130\" text-anchor=\"middle\" style=\"fill:var(--ink);font-size:17px;font-weight:800\">Stage 3 · Multi-Teacher OPD</text><text x=\"792\" y=\"158\" text-anchor=\"middle\" style=\"fill:var(--ink2);font-size:14px;font-weight:400\">student가 직접 답을 쓰고</text><text x=\"792\" y=\"180\" text-anchor=\"middle\" style=\"fill:var(--ink2);font-size:14px;font-weight:400\">그 도메인 teacher가 토큰마다 채점</text></g><path d=\"M792,217 C792,300 385,330 385,312\" style=\"fill:none;stroke:var(--faint);stroke-width:1.4;stroke-dasharray:5 5\" marker-end=\"url(#w8arr)\" class=\"a\"/><text x=\"800\" y=\"245\" text-anchor=\"middle\" style=\"fill:var(--muted);font-size:13px;font-weight:400;--d:1.4\" class=\"a\">distill된 student가 다시 teacher로 (co-evolution)</text></svg>",
+   "evidence": "<p><span class=\"ev-chip\" data-ev=\"orig\">원문</span> Flash §4.1 Fig. 3: Stage 1 SFT(수백만 샘플, thinking · non-thinking, 응답은 사내 도메인 전문 체크포인트가 생성) → Stage 2 Domain-Specialized Training(agentic: search · coding · general tool use, non-agentic: 수학 · 일반 추론 · safety) → Stage 3 MOPD. teacher는 RL 모델 · 다른 SFT 모델 · student 자신도 가능(Modular and Scalable), Iterative Co-Evolution.</p>",
    "sources": [
     {
      "label": "MiMo-V2-Flash §4.1 · Fig. 3 (p.11)",
      "url": "https://arxiv.org/pdf/2601.02780v2#page=11"
+    },
+    {
+     "label": "MiMo-V2-Flash §4.2 (p.14)",
+     "url": "https://arxiv.org/pdf/2601.02780v2#page=14"
     }
    ],
    "ids": "Flash · MOPD 3단계",
    "part": "main",
    "layout": "wide",
-   "src_visible": 1
+   "src_visible": 2
   },
   {
    "key": "token-score",
    "kind": "mechanism",
    "seconds": 80,
    "term": "토큰별 보상",
-   "section": "4",
-   "section_label": "Flash의 답: MOPD",
-   "title": "토큰별 보상: teacher가 '나라면 이 토큰을 얼마나 썼을까'로 점수를 준다",
-   "body": "<p>질문 \"1부터 99까지 홀수의 합은?\" (수학 도메인 → 수학 teacher가 채점)</p>",
-   "visual": "<div data-main><div class=\"flow\" style=\"gap:8px\"><div class=\"bx gray ctr\" style=\"padding:10px 8px\"><div class=\"t\" style=\"font-size:17px\">홀수는</div><div class=\"m\">+0.1</div></div><div class=\"bx green ctr\" style=\"padding:10px 8px\"><div class=\"t\" style=\"font-size:17px\">50개</div><div class=\"m\">+0.3</div></div><div class=\"bx gray ctr\" style=\"padding:10px 8px\"><div class=\"t\" style=\"font-size:17px\">평균</div><div class=\"m\">+0.2</div></div><div class=\"bx green ctr\" style=\"padding:10px 8px\"><div class=\"t\" style=\"font-size:17px\">50</div><div class=\"m\">+0.4</div></div><div class=\"bx gray ctr\" style=\"padding:10px 8px\"><div class=\"t\" style=\"font-size:17px\">→</div><div class=\"m\">0.0</div></div><div class=\"bx green ctr\" style=\"padding:10px 8px\"><div class=\"t\" style=\"font-size:17px\">2,500</div><div class=\"m\">+0.5</div></div></div><div class=\"flow\" style=\"gap:8px;margin-top:10px\"><div class=\"bx gray ctr\" style=\"padding:10px 8px\"><div class=\"t\" style=\"font-size:17px\">홀수는</div><div class=\"m\">+0.1</div></div><div class=\"bx green ctr\" style=\"padding:10px 8px\"><div class=\"t\" style=\"font-size:17px\">50개</div><div class=\"m\">+0.3</div></div><div class=\"bx gray ctr\" style=\"padding:10px 8px\"><div class=\"t\" style=\"font-size:17px\">1+99=100</div><div class=\"m\">+0.1</div></div><div class=\"bx red ctr\" style=\"padding:10px 8px\"><div class=\"t\" style=\"font-size:17px\">× 50</div><div class=\"m\">−1.2</div></div><div class=\"bx gray ctr\" style=\"padding:10px 8px\"><div class=\"t\" style=\"font-size:17px\">→</div><div class=\"m\">0.0</div></div><div class=\"bx red ctr\" style=\"padding:10px 8px\"><div class=\"t\" style=\"font-size:17px\">5,000</div><div class=\"m\">−2.0</div></div></div><div class=\"flow\" style=\"margin-top:14px\"><div class=\"bx blue\"><div class=\"t\">ORM (기존 RL)</div><div class=\"d\">응답 끝에 한 번: 정답 1 / 오답 0</div><div class=\"m\">어느 토큰이 틀렸는지 모름 (sparse)</div></div><div class=\"bx orange\"><div class=\"t\">MOPD 토큰 보상</div><div class=\"d\">토큰마다: log(teacher 확률 / student 확률)</div><div class=\"m\">틀린 지점(× 50)부터 음수 (dense)</div></div></div></div><p class=\"cond\"><span class=\"ev-chip\" data-ev=\"illus\">설명용 예시</span> 토큰 점수 숫자는 원리를 보이기 위해 지어낸 값입니다. teacher가 student보다 그 토큰을 더 그럴듯하게 보면 +, 덜 그럴듯하게 보면 −.</p>",
-   "evidence": "<p><span class=\"ev-chip\" data-ev=\"orig\">원문</span> Flash §4.1: “on-policy distillation using dense, token-level rewards from teacher logits ensures stable credit assignment and rapid convergence.”</p><p><span class=\"ev-chip\" data-ev=\"interp\">해석</span> 예시 문제는 W04 Qwen 발표의 running example을 빌렸습니다.</p>",
+   "section": "3",
+   "section_label": "③ 학습 원리",
+   "title": "토큰별 보상: 틀린 지점에서부터 점수가 깎인다",
+   "body": "<p>\"1부터 99까지 홀수의 합은?\" student가 쓴 두 풀이를 수학 teacher가 채점합니다.</p>",
+   "visual": "<svg class=\"w8svg\" viewBox=\"0 0 990 215\" role=\"img\" aria-label=\"토큰별 점수 예시: 맞는 풀이는 양수, 틀린 풀이는 × 50부터 음수. ORM은 응답 끝 점수 하나\" data-main><defs><marker id=\"w8arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" style=\"fill:var(--wire)\"/></marker></defs><text x=\"0\" y=\"16\" text-anchor=\"start\" style=\"fill:var(--green);font-size:14px;font-weight:700\">✓ 맞는 풀이</text><g class=\"a\" style=\"--d:0.1\"><rect x=\"0\" y=\"26\" width=\"92\" height=\"46\" rx=\"8\" style=\"fill:var(--gray-s);stroke:var(--line);stroke-width:1.5\"/><text x=\"46.0\" y=\"55\" text-anchor=\"middle\" style=\"fill:var(--ink);font-size:16px;font-weight:700\">홀수는</text></g><text x=\"46.0\" y=\"94\" text-anchor=\"middle\" style=\"fill:var(--muted);font-size:15px;font-weight:700;--d:0.30000000000000004\" class=\"a\">+0.1</text><g class=\"a\" style=\"--d:0.25\"><rect x=\"102\" y=\"26\" width=\"92\" height=\"46\" rx=\"8\" style=\"fill:var(--green-s);stroke:var(--green);stroke-width:1.5\"/><text x=\"148.0\" y=\"55\" text-anchor=\"middle\" style=\"fill:var(--ink);font-size:16px;font-weight:700\">50개</text></g><text x=\"148.0\" y=\"94\" text-anchor=\"middle\" style=\"fill:var(--green);font-size:15px;font-weight:700;--d:0.45\" class=\"a\">+0.3</text><g class=\"a\" style=\"--d:0.4\"><rect x=\"204\" y=\"26\" width=\"92\" height=\"46\" rx=\"8\" style=\"fill:var(--gray-s);stroke:var(--line);stroke-width:1.5\"/><text x=\"250.0\" y=\"55\" text-anchor=\"middle\" style=\"fill:var(--ink);font-size:16px;font-weight:700\">평균</text></g><text x=\"250.0\" y=\"94\" text-anchor=\"middle\" style=\"fill:var(--muted);font-size:15px;font-weight:700;--d:0.6000000000000001\" class=\"a\">+0.2</text><g class=\"a\" style=\"--d:0.5499999999999999\"><rect x=\"306\" y=\"26\" width=\"92\" height=\"46\" rx=\"8\" style=\"fill:var(--green-s);stroke:var(--green);stroke-width:1.5\"/><text x=\"352.0\" y=\"55\" text-anchor=\"middle\" style=\"fill:var(--ink);font-size:16px;font-weight:700\">50</text></g><text x=\"352.0\" y=\"94\" text-anchor=\"middle\" style=\"fill:var(--green);font-size:15px;font-weight:700;--d:0.75\" class=\"a\">+0.4</text><g class=\"a\" style=\"--d:0.7\"><rect x=\"408\" y=\"26\" width=\"92\" height=\"46\" rx=\"8\" style=\"fill:var(--gray-s);stroke:var(--line);stroke-width:1.5\"/><text x=\"454.0\" y=\"55\" text-anchor=\"middle\" style=\"fill:var(--ink);font-size:16px;font-weight:700\">→</text></g><text x=\"454.0\" y=\"94\" text-anchor=\"middle\" style=\"fill:var(--muted);font-size:15px;font-weight:700;--d:0.8999999999999999\" class=\"a\">0.0</text><g class=\"a\" style=\"--d:0.85\"><rect x=\"510\" y=\"26\" width=\"101\" height=\"46\" rx=\"8\" style=\"fill:var(--green-s);stroke:var(--green);stroke-width:1.5\"/><text x=\"560.5\" y=\"55\" text-anchor=\"middle\" style=\"fill:var(--ink);font-size:16px;font-weight:700\">2,500</text></g><text x=\"560.5\" y=\"94\" text-anchor=\"middle\" style=\"fill:var(--green);font-size:15px;font-weight:700;--d:1.05\" class=\"a\">+0.5</text><text x=\"0\" y=\"126\" text-anchor=\"start\" style=\"fill:var(--red);font-size:14px;font-weight:700\">✗ 틀린 풀이</text><g class=\"a\" style=\"--d:1.0\"><rect x=\"0\" y=\"136\" width=\"92\" height=\"46\" rx=\"8\" style=\"fill:var(--gray-s);stroke:var(--line);stroke-width:1.5\"/><text x=\"46.0\" y=\"165\" text-anchor=\"middle\" style=\"fill:var(--ink);font-size:16px;font-weight:700\">홀수는</text></g><text x=\"46.0\" y=\"204\" text-anchor=\"middle\" style=\"fill:var(--muted);font-size:15px;font-weight:700;--d:1.2\" class=\"a\">+0.1</text><g class=\"a\" style=\"--d:1.15\"><rect x=\"102\" y=\"136\" width=\"92\" height=\"46\" rx=\"8\" style=\"fill:var(--green-s);stroke:var(--green);stroke-width:1.5\"/><text x=\"148.0\" y=\"165\" text-anchor=\"middle\" style=\"fill:var(--ink);font-size:16px;font-weight:700\">50개</text></g><text x=\"148.0\" y=\"204\" text-anchor=\"middle\" style=\"fill:var(--green);font-size:15px;font-weight:700;--d:1.3499999999999999\" class=\"a\">+0.3</text><g class=\"a\" style=\"--d:1.3\"><rect x=\"204\" y=\"136\" width=\"146\" height=\"46\" rx=\"8\" style=\"fill:var(--gray-s);stroke:var(--line);stroke-width:1.5\"/><text x=\"277.0\" y=\"165\" text-anchor=\"middle\" style=\"fill:var(--ink);font-size:16px;font-weight:700\">1+99=100</text></g><text x=\"277.0\" y=\"204\" text-anchor=\"middle\" style=\"fill:var(--muted);font-size:15px;font-weight:700;--d:1.5\" class=\"a\">+0.1</text><g class=\"a\" style=\"--d:1.45\"><rect x=\"360\" y=\"136\" width=\"92\" height=\"46\" rx=\"8\" style=\"fill:var(--red-s);stroke:var(--red);stroke-width:1.5\"/><text x=\"406.0\" y=\"165\" text-anchor=\"middle\" style=\"fill:var(--ink);font-size:16px;font-weight:700\">× 50</text></g><text x=\"406.0\" y=\"204\" text-anchor=\"middle\" style=\"fill:var(--red);font-size:15px;font-weight:700;--d:1.65\" class=\"a\">−1.2</text><g class=\"a\" style=\"--d:1.6\"><rect x=\"462\" y=\"136\" width=\"92\" height=\"46\" rx=\"8\" style=\"fill:var(--gray-s);stroke:var(--line);stroke-width:1.5\"/><text x=\"508.0\" y=\"165\" text-anchor=\"middle\" style=\"fill:var(--ink);font-size:16px;font-weight:700\">→</text></g><text x=\"508.0\" y=\"204\" text-anchor=\"middle\" style=\"fill:var(--muted);font-size:15px;font-weight:700;--d:1.8\" class=\"a\">0.0</text><g class=\"a\" style=\"--d:1.75\"><rect x=\"564\" y=\"136\" width=\"101\" height=\"46\" rx=\"8\" style=\"fill:var(--red-s);stroke:var(--red);stroke-width:1.5\"/><text x=\"614.5\" y=\"165\" text-anchor=\"middle\" style=\"fill:var(--ink);font-size:16px;font-weight:700\">5,000</text></g><text x=\"614.5\" y=\"204\" text-anchor=\"middle\" style=\"fill:var(--red);font-size:15px;font-weight:700;--d:1.95\" class=\"a\">−2.0</text><g class=\"a\" style=\"--d:2.0\"><rect x=\"720\" y=\"26\" width=\"260\" height=\"70\" rx=\"10\" style=\"fill:var(--blue-s);stroke:var(--blue);stroke-width:1.5\"/><text x=\"850\" y=\"54\" text-anchor=\"middle\" style=\"fill:var(--blue);font-size:16px;font-weight:700\">ORM: 끝에 1점</text><text x=\"850\" y=\"78\" text-anchor=\"middle\" style=\"fill:var(--ink2);font-size:13px;font-weight:400\">어디가 맞았는지 모름</text></g><g class=\"a\" style=\"--d:2.2\"><rect x=\"720\" y=\"136\" width=\"260\" height=\"70\" rx=\"10\" style=\"fill:var(--blue-s);stroke:var(--blue);stroke-width:1.5\"/><text x=\"850\" y=\"164\" text-anchor=\"middle\" style=\"fill:var(--blue);font-size:16px;font-weight:700\">ORM: 끝에 0점</text><text x=\"850\" y=\"188\" text-anchor=\"middle\" style=\"fill:var(--ink2);font-size:13px;font-weight:400\">어디서 틀렸는지 모름</text></g></svg><p class=\"cond\"><span class=\"ev-chip\" data-ev=\"illus\">설명용 예시</span> 토큰 점수 숫자는 지어낸 값. 점수 = log(teacher 확률 / student 확률) — teacher가 그 토큰을 더 그럴듯하게 보면 +.</p>",
+   "evidence": "<p><span class=\"ev-chip\" data-ev=\"orig\">원문</span> Flash §4.1: “on-policy distillation using dense, token-level rewards from teacher logits ensures stable credit assignment and rapid convergence.” 점수 정의는 §4.4 식 (8)의 \\(\\hat{A}_{\\text{MOPD},t}\\).</p>",
    "sources": [
     {
      "label": "MiMo-V2-Flash §4.1 (p.12)",
@@ -248,78 +280,64 @@
    "ids": "Flash · 토큰별 보상",
    "part": "main",
    "layout": "wide",
-   "src_visible": 1
+   "src_visible": 2
   },
   {
-   "key": "eq5",
+   "key": "eq56",
    "kind": "mechanism",
-   "seconds": 70,
-   "term": "Reverse KL",
-   "section": "5",
-   "section_label": "MOPD 수식",
-   "title": "식 (5) Reverse KL: student가 쓴 문장 위에서 teacher와의 차이를 잰다",
-   "body": "<p>학습 목표는 student 분포 \\(\\pi_\\theta\\)를 그 질문 도메인의 teacher \\(\\pi_{\\text{domain}_x}\\)에 가깝게 만드는 것.</p>",
-   "visual": "<div data-main><span data-math=\"e5\"></span><div class=\"flow\" style=\"margin-top:14px\"><div class=\"bx gray\"><div class=\"t\">Forward KL (보통의 증류 · SFT)</div><div class=\"d\">teacher가 쓴 답으로 학습</div><div class=\"m\">student가 실제로 가는 길과 다를 수 있음</div></div><div class=\"bx orange\"><div class=\"t\">Reverse KL (MOPD)</div><div class=\"d\"><b>student가 쓴 답</b> 위에서 teacher가 채점</div><div class=\"m\">자기 실수 상황에서 배움 = on-policy</div></div></div></div><p class=\"cond\"><span class=\"ev-chip\" data-ev=\"orig\">원문</span> \\(x\\) = 데이터셋의 질문, \\(y_{&lt;t}\\) = student가 지금까지 쓴 토큰, \\(y_t\\) = student가 이번에 뽑은 토큰.</p>",
+   "seconds": 100,
+   "term": "식 (5)→(6)",
+   "section": "3",
+   "section_label": "③ 학습 원리",
+   "title": "식 (5)→(6): Reverse KL을 미분하면 RL loss와 같은 꼴이 된다",
+   "body": "<p>목표는 student가 쓴 토큰 위에서 teacher와의 차이를 줄이는 것(<dfn>Reverse KL</dfn>). 미분하면 GRPO와 advantage 자리만 다릅니다.</p>",
+   "visual": "<div data-main><div class=\"flow\"><div class=\"bx gray a\" style=\"--d:.1\"><div class=\"k\">식 (5) 목표</div><span data-math=\"e5\"></span><div class=\"m\">student 샘플 \\(y_t\\sim\\pi_\\theta\\) 위에서 잼 = on-policy</div></div><div class=\"bx orange a\" style=\"--d:.6\"><div class=\"k\">식 (6) 미분 결과</div><span data-math=\"e6\"></span><div class=\"m\">점수 × ∇log π — policy gradient 꼴</div></div></div><div class=\"bx blue a\" style=\"--d:1.1;margin-top:12px\"><div class=\"k\">비교: GRPO</div><span data-math=\"eg\"></span><div class=\"m\">같은 꼴, advantage만 응답 단위 정답 점수(ORM)</div></div></div><p class=\"cond\"><span class=\"ev-chip\" data-ev=\"interp\">해석</span> 그래서 증류를 RL 학습 코드 그대로 돌린다. 유도는 부록 [[@app-derive]].</p>",
    "math": {
     "e5": {
-     "tex": "\\mathcal{L}_{\\text{reverse-KL}}(\\theta) = -\\mathbb{E}_{x \\sim \\mathcal{D},\\, y_t \\sim \\pi_\\theta}\\log \\frac{\\pi_{\\text{domain}_x}(y_t \\mid x, y_{<t})}{\\pi_\\theta(y_t \\mid x, y_{<t})}",
-     "tex_narrow": "\\begin{aligned}\\mathcal{L} &= -\\mathbb{E}_{y_t \\sim \\pi_\\theta} \\\\ &\\quad \\log \\frac{\\pi_{\\text{domain}_x}(y_t)}{\\pi_\\theta(y_t)}\\end{aligned}"
-    }
-   },
-   "evidence": "<p><span class=\"ev-chip\" data-ev=\"orig\">원문</span> Flash §4.4 식 (5). 앞 장의 토큰 점수가 이 log 비율입니다.</p><p><span class=\"ev-chip\" data-ev=\"interp\">해석</span> Forward/Reverse 비교는 발표자 정리이고, 이론 배경(GKD · MiniLLM)은 Background 파트에서 다룹니다.</p>",
-   "sources": [
-    {
-     "label": "MiMo-V2-Flash §4.4 식 (5) (p.18)",
-     "url": "https://arxiv.org/pdf/2601.02780v2#page=18"
-    }
-   ],
-   "ids": "Flash · 식 (5)",
-   "part": "main",
-   "layout": "wide",
-   "src_visible": 1
-  },
-  {
-   "key": "eq67",
-   "kind": "mechanism",
-   "seconds": 90,
-   "term": "식 (6)–(7)",
-   "section": "5",
-   "section_label": "MOPD 수식",
-   "title": "식 (6)–(7): 미분하면 RL loss와 같은 꼴 — advantage 자리만 teacher 점수로 바뀐다",
-   "body": "<p>(5)는 '뽑기'가 들어 있어 그대로 역전파할 수 없습니다. 미분하면 policy gradient 모양이 나옵니다.</p>",
-   "visual": "<div data-main><span data-math=\"e6\"></span><div class=\"table-wrap\" data-main><table class=\"tbl\"><thead><tr><th></th><th>GRPO (기존 RL)</th><th>MOPD</th></tr></thead><tbody><tr><td data-label=\"\">loss 꼴</td><td data-label=\"GRPO (기존 RL)\">−advantage × log π(토큰)</td><td data-label=\"MOPD\">−advantage × log π(토큰) <b>(같음)</b></td></tr><tr><td data-label=\"\">advantage</td><td data-label=\"GRPO (기존 RL)\">응답 단위 정답 점수 (ORM)를 그룹 평균으로 정규화</td><td data-label=\"MOPD\" class=\"em\"><b>토큰 단위</b> log(teacher / student)</td></tr><tr><td data-label=\"\">필요한 것</td><td data-label=\"GRPO (기존 RL)\">정답 검증기 · reward model</td><td data-label=\"MOPD\">도메인 teacher 모델</td></tr></tbody></table></div></div><p class=\"cond\"><span class=\"ev-chip\" data-ev=\"interp\">해석</span> 그래서 증류를 RL 학습 코드 그대로 돌릴 수 있다. 유도 과정은 부록 [[@app-derive]].</p>",
-   "math": {
+     "tex": "\\mathcal{L} = -\\mathbb{E}_{y_t\\sim\\pi_\\theta}\\log\\frac{\\pi_{\\text{domain}_x}(y_t)}{\\pi_\\theta(y_t)}",
+     "tex_narrow": "\\begin{aligned}\\mathcal{L} &= -\\mathbb{E}\\log\\tfrac{\\pi_{\\text{dom}}}{\\pi_\\theta}\\end{aligned}"
+    },
     "e6": {
-     "tex": "\\nabla_\\theta \\mathcal{L} = -\\mathbb{E}\\Big[\\underbrace{\\log \\tfrac{\\pi_{\\text{domain}_x}(y_t)}{\\pi_\\theta(y_t)}}_{\\text{토큰 점수}}\\;\\nabla_\\theta \\log \\pi_\\theta(y_t)\\Big]",
-     "tex_narrow": "\\begin{aligned}\\nabla \\mathcal{L} &= -\\mathbb{E}\\big[\\text{점수} \\\\ &\\quad \\times \\nabla \\log \\pi_\\theta(y_t)\\big]\\end{aligned}"
+     "tex": "\\nabla\\mathcal{L} = -\\mathbb{E}\\Big[\\underbrace{\\log\\tfrac{\\pi_{\\text{domain}_x}(y_t)}{\\pi_\\theta(y_t)}}_{\\text{토큰 점수}}\\,\\nabla\\log\\pi_\\theta(y_t)\\Big]",
+     "tex_narrow": "\\begin{aligned}\\nabla\\mathcal{L} &= -\\mathbb{E}[\\text{점수} \\\\ &\\quad\\times\\nabla\\log\\pi_\\theta]\\end{aligned}"
+    },
+    "eg": {
+     "tex": "\\nabla\\mathcal{J}_{\\text{GRPO}} \\approx \\mathbb{E}\\big[\\underbrace{\\hat{A}_{i}}_{\\text{응답 점수}}\\,\\nabla\\log\\pi_\\theta(o_{i,t})\\big]",
+     "tex_narrow": "\\begin{aligned}\\nabla\\mathcal{J} &\\approx \\mathbb{E}[\\hat{A}\\,\\nabla\\log\\pi_\\theta]\\end{aligned}"
     }
    },
-   "evidence": "<p><span class=\"ev-chip\" data-ev=\"orig\">원문</span> Flash §4.4 식 (6) gradient, 식 (7) surrogate loss: \\(\\mathcal{L}_{\\text{MOPD}} = -\\mathbb{E}\\big[\\tfrac{1}{|y|}\\sum_t w_t \\hat{A}_{\\text{MOPD},t} \\log \\pi_\\theta(y_t)\\big]\\). 점수에 stop-gradient를 씌워 상수로 두면, 이 식을 미분했을 때 식 (6)이 나옵니다.</p>",
+   "evidence": "<p><span class=\"ev-chip\" data-ev=\"orig\">원문</span> Flash §4.4 식 (5) reverse KL loss, 식 (6) gradient. 조건 \\(x, y_{&lt;t}\\)는 화면에서 생략.</p><p><span class=\"ev-chip\" data-ev=\"interp\">해석</span> GRPO 줄은 clip · KL 항을 뺀 단순화로 비교용입니다(GRPO 원식은 W05 · W06).</p>",
    "sources": [
     {
-     "label": "MiMo-V2-Flash §4.4 식 (6)–(7) (p.18)",
+     "label": "MiMo-V2-Flash §4.4 식 (5)–(6) (p.18)",
      "url": "https://arxiv.org/pdf/2601.02780v2#page=18"
     }
    ],
-   "ids": "Flash · 식 (6)–(7)",
+   "ids": "Flash · 식 (5)–(6)",
    "part": "main",
    "layout": "wide",
-   "src_visible": 1
+   "src_visible": 2
   },
   {
-   "key": "eq89",
+   "key": "eq789",
    "kind": "mechanism",
    "seconds": 70,
-   "term": "식 (8)–(9)",
-   "section": "5",
-   "section_label": "MOPD 수식",
-   "title": "식 (8)–(9): 엔진 차이는 보정하고, 정답 보상도 함께 쓴다",
-   "body": "<p>실제 학습에 필요한 두 가지 손질입니다.</p>",
-   "visual": "<div data-main class=\"flow\"><div class=\"bx gray\"><div class=\"t\">식 (8) \\(w_t\\) — 보정</div><div class=\"d\">답은 추론 엔진(\\(\\mu_\\theta\\))이 쓰고 학습은 학습 엔진(\\(\\pi_\\theta\\))이 한다. 둘의 확률 비로 보정하고, 차이가 너무 큰 토큰은 버린다(0).</div><div class=\"m\">importance sampling · Zhao et al. (2025) 방식</div></div><div class=\"bx orange\"><div class=\"t\">식 (9) \\(\\hat{A}\\) — 보상 합치기</div><div class=\"d\">토큰 점수(teacher) + α × ORM advantage(정답 여부, GRPO 등). 기본 설정이 이 결합.</div><div class=\"m\">dense 신호 + sparse 신호</div></div></div><p class=\"cond\"><span class=\"ev-chip\" data-ev=\"nd\">미기술</span> α 값과 \\(\\epsilon_{\\text{low}}, \\epsilon_{\\text{high}}\\) 값은 원문에 없다.</p>",
-   "evidence": "<p><span class=\"ev-chip\" data-ev=\"orig\">원문</span> Flash §4.4 식 (8)–(9). Fig. 6(p.19)은 AIME 2025 · LiveCodeBench에서 ORM RL 단독, MOPD w/o ORM(α = 0), MOPD를 비교하며, 저자는 MOPD가 teacher 능력을 유지 · 결합해 대부분 가장 강한 teacher 이상이라고 씁니다.</p>",
+   "term": "식 (7)–(9)",
+   "section": "3",
+   "section_label": "③ 학습 원리",
+   "title": "식 (7)–(9): 실제 학습에는 보정 하나, 보상 하나가 더 붙는다",
+   "body": "<p>식 (6)을 학습 코드로 옮긴 surrogate loss입니다. 색칠한 두 부분만 보면 됩니다.</p>",
+   "visual": "<div data-main><span data-math=\"e7\"></span><div class=\"flow\" style=\"margin-top:12px\"><div class=\"bx gray a\" style=\"--d:.3\"><div class=\"t\">\\(w_t\\) 보정 · 식 (8)</div><div class=\"d\">답은 추론 엔진 \\(\\mu_\\theta\\)가 쓰고, 학습은 \\(\\pi_\\theta\\)가 한다. 확률 비로 보정하고 차이가 너무 큰 토큰은 버린다.</div></div><div class=\"bx orange a\" style=\"--d:.7\"><div class=\"t\">\\(\\hat{A}\\) 보상 · 식 (9)</div><div class=\"d\">토큰 점수(teacher, dense) + α × ORM advantage(정답 여부, sparse). 기본 설정이 이 결합.</div></div></div></div><p class=\"cond\"><span class=\"ev-chip\" data-ev=\"nd\">미기술</span> α, \\(\\epsilon_{\\text{low}}\\), \\(\\epsilon_{\\text{high}}\\) 값은 원문에 없다.</p>",
+   "math": {
+    "e7": {
+     "tex": "\\mathcal{L}_{\\text{MOPD}} = -\\mathbb{E}_{y\\sim\\mu_\\theta}\\Big[\\tfrac{1}{|y|}\\textstyle\\sum_t \\color{#5D6570}{w_t}\\,\\color{#A65A2E}{\\hat{A}_{t}}\\,\\color{black}\\log\\pi_\\theta(y_t)\\Big],\\quad \\color{#A65A2E}{\\hat{A}_t} = \\log\\tfrac{\\pi_{\\text{domain}_x}}{\\pi_\\theta} + \\alpha\\hat{A}_{\\text{ORM}}",
+     "tex_narrow": "\\begin{aligned}\\mathcal{L} &= -\\mathbb{E}\\big[\\textstyle\\sum_t w_t\\hat{A}_t\\log\\pi_\\theta\\big] \\\\ \\hat{A}_t &= \\log\\tfrac{\\pi_{\\text{dom}}}{\\pi_\\theta}+\\alpha\\hat{A}_{\\text{ORM}}\\end{aligned}"
+    }
+   },
+   "evidence": "<p><span class=\"ev-chip\" data-ev=\"orig\">원문</span> Flash §4.4 식 (7) surrogate loss, 식 (8) \\(w_t\\)(Zhao et al. 2025의 training-inference importance sampling, 범위 밖 토큰은 0), 식 (9) ORM 결합. 화면 식은 (7)과 (9)를 한 줄로 합쳐 쓴 것입니다.</p><p><span class=\"ev-chip\" data-ev=\"orig\">원문</span> Fig. 6(p.19): AIME 2025 · LiveCodeBench에서 ORM RL 단독 · MOPD w/o ORM(α = 0) · MOPD 비교.</p>",
    "sources": [
     {
-     "label": "MiMo-V2-Flash §4.4 식 (8)–(9) (p.18)",
+     "label": "MiMo-V2-Flash §4.4 식 (7)–(9) (p.18)",
      "url": "https://arxiv.org/pdf/2601.02780v2#page=18"
     },
     {
@@ -327,70 +345,48 @@
      "url": "https://arxiv.org/pdf/2601.02780v2#page=19"
     }
    ],
-   "ids": "Flash · 식 (8)–(9)",
+   "ids": "Flash · 식 (7)–(9)",
    "part": "main",
    "layout": "wide",
-   "src_visible": 1
+   "src_visible": 2
   },
   {
    "key": "table7",
    "kind": "result",
    "seconds": 80,
    "term": "Table 7",
-   "section": "6",
-   "section_label": "결과",
-   "title": "Table 7: teacher가 있는 도메인은 따라잡았지만, see-saw가 사라지진 않았다",
-   "body": "<p>MOPD 전후 student와 도메인별 최고 teacher 비교 (12행 중 6행).</p>",
-   "visual": "<div class=\"table-wrap\" data-main><table class=\"tbl\"><thead><tr><th>Benchmark</th><th>Student 전</th><th>Best Teacher</th><th>Student 후</th><th>후 − Teacher</th></tr></thead><tbody><tr><td data-label=\"Benchmark\">AIME 2025</td><td data-label=\"Student 전\">89.3</td><td data-label=\"Best Teacher\">93.9 (RL)</td><td data-label=\"Student 후\">94.1</td><td data-label=\"후 − Teacher\">+0.2</td></tr><tr><td data-label=\"Benchmark\">HMMT Feb. 2025</td><td data-label=\"Student 전\">76.9</td><td data-label=\"Best Teacher\">82.6 (RL)</td><td data-label=\"Student 후\">84.4</td><td data-label=\"후 − Teacher\">+1.8</td></tr><tr><td data-label=\"Benchmark\">LiveCodeBench</td><td data-label=\"Student 전\">77.5</td><td data-label=\"Best Teacher\">82.6 (RL)</td><td data-label=\"Student 후\">83.2</td><td data-label=\"후 − Teacher\">+0.6</td></tr><tr><td data-label=\"Benchmark\">SWE-Bench Verified</td><td data-label=\"Student 전\">67.8</td><td data-label=\"Best Teacher\">74.2 (RL)</td><td data-label=\"Student 후\">73.4</td><td data-label=\"후 − Teacher\">−0.8</td></tr><tr><td data-label=\"Benchmark\" class=\"em\">Arena-Hard (Creative Writing)</td><td data-label=\"Student 전\" class=\"em\">90.1</td><td data-label=\"Best Teacher\" class=\"em\">90.1 (Self)</td><td data-label=\"Student 후\" class=\"em\">86.2</td><td data-label=\"후 − Teacher\" class=\"em\"><b>−3.9</b></td></tr><tr><td data-label=\"Benchmark\" class=\"em\">BrowseComp</td><td data-label=\"Student 전\" class=\"em\">42.5</td><td data-label=\"Best Teacher\" class=\"em\">51.7 (SFT)</td><td data-label=\"Student 후\" class=\"em\">45.4</td><td data-label=\"후 − Teacher\" class=\"em\"><b>−6.3</b></td></tr></tbody></table></div><p class=\"cond\"><span class=\"ev-chip\" data-ev=\"orig\">저자</span> 모든 도메인에서 최고 teacher 성능을 유지한다. <span class=\"ev-chip\" data-ev=\"interp\">해석</span> 그러나 글쓰기 −3.9 · 검색 −6.3 — 둘 다 teacher가 RL 모델이 아닌 도메인.</p>",
-   "evidence": "<p><span class=\"ev-chip\" data-ev=\"table\">표</span> Flash Table 7 전체 12행은 부록 [[@app-table7]]. Best Teacher의 괄호는 teacher 종류(RL · SFT · student 자신).</p><p><span class=\"ev-chip\" data-ev=\"orig\">원문</span> “MOPD preserves peak performance of the strongest teacher across all domains.” — Flash §4.1</p>",
+   "section": "4",
+   "section_label": "④ 결과",
+   "title": "Table 7: 크게 떨어진 두 곳은 모두 RL teacher가 없는 도메인이다",
+   "body": "<p>MOPD 후 student 점수에서 도메인별 최고 teacher 점수를 뺀 값입니다. 0보다 크면 teacher를 넘은 것.</p>",
+   "visual": "<svg class=\"w8svg\" viewBox=\"0 0 1000 340\" role=\"img\" aria-label=\"Table 7 차이 막대: 대부분 0 근처나 양수, BrowseComp −6.3과 Creative Writing −3.9만 크게 음수\" data-main><defs><marker id=\"w8arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" style=\"fill:var(--wire)\"/></marker></defs><line x1=\"560\" y1=\"6\" x2=\"560\" y2=\"318\" style=\"stroke:var(--wire);stroke-width:1.2\"/><rect x=\"308.0\" y=\"10\" width=\"252.0\" height=\"18\" rx=\"2\" style=\"fill:var(--orange);--d:0.1\" class=\"gr\"/><text x=\"300.0\" y=\"24\" text-anchor=\"end\" style=\"fill:var(--ink);font-size:13px;font-weight:700\">BrowseComp</text><text x=\"566\" y=\"24\" text-anchor=\"start\" style=\"fill:var(--red);font-size:13px;font-weight:700;--d:0.4\" class=\"a\">−6.3</text><rect x=\"404.0\" y=\"36\" width=\"156.0\" height=\"18\" rx=\"2\" style=\"fill:var(--faint);--d:0.17\" class=\"gr\"/><text x=\"396.0\" y=\"50\" text-anchor=\"end\" style=\"fill:var(--ink);font-size:13px;font-weight:700\">Arena-Hard (Creative Writing)</text><text x=\"566\" y=\"50\" text-anchor=\"start\" style=\"fill:var(--red);font-size:13px;font-weight:700;--d:0.47\" class=\"a\">−3.9</text><rect x=\"528.0\" y=\"62\" width=\"32.0\" height=\"18\" rx=\"2\" style=\"fill:var(--blue);--d:0.24000000000000002\" class=\"gr\"/><text x=\"520.0\" y=\"76\" text-anchor=\"end\" style=\"fill:var(--ink);font-size:13px;font-weight:400\">SWE-Bench Verified</text><text x=\"566\" y=\"76\" text-anchor=\"start\" style=\"fill:var(--ink2);font-size:13px;font-weight:400;--d:0.54\" class=\"a\">−0.8</text><rect x=\"536.0\" y=\"88\" width=\"24.0\" height=\"18\" rx=\"2\" style=\"fill:var(--faint);--d:0.31000000000000005\" class=\"gr\"/><text x=\"528.0\" y=\"102\" text-anchor=\"end\" style=\"fill:var(--ink);font-size:13px;font-weight:400\">GPQA-Diamond</text><text x=\"566\" y=\"102\" text-anchor=\"start\" style=\"fill:var(--ink2);font-size:13px;font-weight:400;--d:0.6100000000000001\" class=\"a\">−0.6</text><rect x=\"560\" y=\"114\" width=\"8.0\" height=\"18\" rx=\"2\" style=\"fill:var(--faint);--d:0.38\" class=\"g\"/><text x=\"552\" y=\"128\" text-anchor=\"end\" style=\"fill:var(--ink);font-size:13px;font-weight:400\">MMLU-Pro</text><text x=\"574.0\" y=\"128\" text-anchor=\"start\" style=\"fill:var(--ink2);font-size:13px;font-weight:400;--d:0.6799999999999999\" class=\"a\">+0.2</text><rect x=\"560\" y=\"140\" width=\"8.0\" height=\"18\" rx=\"2\" style=\"fill:var(--blue);--d:0.45000000000000007\" class=\"g\"/><text x=\"552\" y=\"154\" text-anchor=\"end\" style=\"fill:var(--ink);font-size:13px;font-weight:400\">AIME 2025</text><text x=\"574.0\" y=\"154\" text-anchor=\"start\" style=\"fill:var(--ink2);font-size:13px;font-weight:400;--d:0.75\" class=\"a\">+0.2</text><rect x=\"560\" y=\"166\" width=\"12.0\" height=\"18\" rx=\"2\" style=\"fill:var(--blue);--d:0.52\" class=\"g\"/><text x=\"552\" y=\"180\" text-anchor=\"end\" style=\"fill:var(--ink);font-size:13px;font-weight:400\">Tau2-Bench (Telecom)</text><text x=\"578.0\" y=\"180\" text-anchor=\"start\" style=\"fill:var(--ink2);font-size:13px;font-weight:400;--d:0.8200000000000001\" class=\"a\">+0.3</text><rect x=\"560\" y=\"192\" width=\"24.0\" height=\"18\" rx=\"2\" style=\"fill:var(--blue);--d:0.5900000000000001\" class=\"g\"/><text x=\"552\" y=\"206\" text-anchor=\"end\" style=\"fill:var(--ink);font-size:13px;font-weight:400\">LiveCodeBench</text><text x=\"590.0\" y=\"206\" text-anchor=\"start\" style=\"fill:var(--ink2);font-size:13px;font-weight:400;--d:0.8900000000000001\" class=\"a\">+0.6</text><rect x=\"560\" y=\"218\" width=\"28.0\" height=\"18\" rx=\"2\" style=\"fill:var(--blue);--d:0.66\" class=\"g\"/><text x=\"552\" y=\"232\" text-anchor=\"end\" style=\"fill:var(--ink);font-size:13px;font-weight:400\">Tau2-Bench</text><text x=\"594.0\" y=\"232\" text-anchor=\"start\" style=\"fill:var(--ink2);font-size:13px;font-weight:400;--d:0.96\" class=\"a\">+0.7</text><rect x=\"560\" y=\"244\" width=\"36.0\" height=\"18\" rx=\"2\" style=\"fill:var(--faint);--d:0.7300000000000001\" class=\"g\"/><text x=\"552\" y=\"258\" text-anchor=\"end\" style=\"fill:var(--ink);font-size:13px;font-weight:400\">HLE (w/o Tool)</text><text x=\"602.0\" y=\"258\" text-anchor=\"start\" style=\"fill:var(--ink2);font-size:13px;font-weight:400;--d:1.03\" class=\"a\">+0.9</text><rect x=\"560\" y=\"270\" width=\"72.0\" height=\"18\" rx=\"2\" style=\"fill:var(--blue);--d:0.8\" class=\"g\"/><text x=\"552\" y=\"284\" text-anchor=\"end\" style=\"fill:var(--ink);font-size:13px;font-weight:400\">HMMT Feb. 2025</text><text x=\"638.0\" y=\"284\" text-anchor=\"start\" style=\"fill:var(--ink2);font-size:13px;font-weight:400;--d:1.1\" class=\"a\">+1.8</text><rect x=\"560\" y=\"296\" width=\"164.0\" height=\"18\" rx=\"2\" style=\"fill:var(--faint);--d:0.87\" class=\"g\"/><text x=\"552\" y=\"310\" text-anchor=\"end\" style=\"fill:var(--ink);font-size:13px;font-weight:700\">Arena-Hard (Hard Prompt)</text><text x=\"730.0\" y=\"310\" text-anchor=\"start\" style=\"fill:var(--ink2);font-size:13px;font-weight:700;--d:1.17\" class=\"a\">+4.1</text><rect x=\"760\" y=\"200\" width=\"14\" height=\"14\" rx=\"2\" style=\"fill:var(--blue)\"/><text x=\"780\" y=\"212\" text-anchor=\"start\" style=\"fill:var(--ink2);font-size:13px;font-weight:400\">RL teacher</text><rect x=\"760\" y=\"224\" width=\"14\" height=\"14\" rx=\"2\" style=\"fill:var(--faint)\"/><text x=\"780\" y=\"236\" text-anchor=\"start\" style=\"fill:var(--ink2);font-size:13px;font-weight:400\">Self (student 자신)</text><rect x=\"760\" y=\"248\" width=\"14\" height=\"14\" rx=\"2\" style=\"fill:var(--orange)\"/><text x=\"780\" y=\"260\" text-anchor=\"start\" style=\"fill:var(--ink2);font-size:13px;font-weight:400\">SFT teacher</text><text x=\"560\" y=\"340\" text-anchor=\"middle\" style=\"fill:var(--muted);font-size:13px;font-weight:400\">MOPD 후 student − best teacher (점)</text></svg><p class=\"cond\"><span class=\"ev-chip\" data-ev=\"orig\">저자</span> MOPD는 가장 강한 teacher의 최고 성능을 모든 도메인에서 유지한다. <span class=\"ev-chip\" data-ev=\"interp\">해석</span> 표 안에선 see-saw가 일부 남는다.</p>",
+   "evidence": "<p><span class=\"ev-chip\" data-ev=\"table\">표</span> Flash Table 7 12행 전체를 차이 순으로 그렸습니다. 차이 = Student(After MOPD) − Best Teacher, 원문 Δ 열 그대로. 절대 점수는 부록 [[@app-table7]].</p><p><span class=\"ev-chip\" data-ev=\"orig\">원문</span> “MOPD preserves peak performance of the strongest teacher across all domains.” — Flash §4.1</p>",
    "sources": [
     {
      "label": "MiMo-V2-Flash Table 7 (p.12)",
+     "url": "https://arxiv.org/pdf/2601.02780v2#page=12"
+    },
+    {
+     "label": "MiMo-V2-Flash §4.1 (p.12)",
      "url": "https://arxiv.org/pdf/2601.02780v2#page=12"
     }
    ],
    "ids": "Flash · Table 7",
    "part": "main",
    "layout": "wide",
-   "src_visible": 1
-  },
-  {
-   "key": "compare",
-   "kind": "summary",
-   "seconds": 70,
-   "term": "네 방식 다시 보기",
-   "section": "6",
-   "section_label": "결과",
-   "title": "네 방식 다시 보기: MOPD는 '데이터'나 '가중치'가 아니라 '판단'을 합친다",
-   "body": "<p>같은 질문에 각 방식이 무엇을 내놓았는지입니다.</p>",
-   "visual": "<div class=\"table-wrap\" data-main><table class=\"tbl\"><thead><tr><th>방식</th><th>학습 신호</th><th>student가 자기 답으로 배우나</th><th>결과에서 본 것</th></tr></thead><tbody><tr><td data-label=\"방식\">① 순차 학습 (Qwen3)</td><td data-label=\"학습 신호\">단계별 보상</td><td data-label=\"student가 자기 답으로 배우나\">예 (RL 단계)</td><td data-label=\"결과에서 본 것\">AIME'24 −2.4 · LCB −2.7 (Table 22)</td></tr><tr><td data-label=\"방식\">② 오프라인 증류 SFT (V3 · GLM-4.5)</td><td data-label=\"학습 신호\">expert 답 따라 쓰기</td><td data-label=\"student가 자기 답으로 배우나\">아니오</td><td data-label=\"결과에서 본 것\">—</td></tr><tr><td data-label=\"방식\">③ 가중치 merge (Command A)</td><td data-label=\"학습 신호\">없음 (파라미터 평균)</td><td data-label=\"student가 자기 답으로 배우나\">—</td><td data-label=\"결과에서 본 것\">—</td></tr><tr><td data-label=\"방식\" class=\"em\">④ MOPD (Flash)</td><td data-label=\"학습 신호\" class=\"em\">토큰별 teacher 점수 + ORM</td><td data-label=\"student가 자기 답으로 배우나\" class=\"em\"><b>예</b></td><td data-label=\"결과에서 본 것\" class=\"em\">teacher 도메인 대부분 ≥ teacher · 글쓰기 −3.9 · 검색 −6.3</td></tr></tbody></table></div><p class=\"cond\"><span class=\"ev-chip\" data-ev=\"interp\">해석</span> 같은 조건 비교가 아니다. 각 논문이 자기 방식만 보고했으므로 숫자를 직접 겨루면 안 된다.</p>",
-   "evidence": "<p><span class=\"ev-chip\" data-ev=\"interp\">해석</span> ②③ 결과 칸은 해당 논문이 이 질문(see-saw)에 대해 같은 형식의 전후 비교를 내지 않아 비웠습니다.</p>",
-   "sources": [
-    {
-     "label": "Qwen3 Table 22 · §4.7",
-     "url": "https://arxiv.org/abs/2505.09388"
-    },
-    {
-     "label": "MiMo-V2-Flash Table 7 (p.12)",
-     "url": "https://arxiv.org/pdf/2601.02780v2#page=12"
-    }
-   ],
-   "ids": "RQ · 정리 비교",
-   "part": "main",
-   "layout": "wide",
-   "src_visible": 1
+   "src_visible": 2
   },
   {
    "key": "flash-sft",
-   "kind": "result",
-   "seconds": 50,
+   "kind": "mechanism",
+   "seconds": 55,
    "term": "Flash SFT",
-   "section": "7",
-   "section_label": "나머지 담당 범위",
-   "title": "Flash SFT: MoE에서는 num-zeros를 안정 지표로 본다",
-   "body": "<p><dfn>num-zeros</dfn> = gradient가 0인 파라미터 수. 토큰을 하나도 못 받은 expert는 그 step의 gradient가 모두 0입니다.</p>",
-   "visual": "<div class=\"table-wrap\" data-main><table class=\"tbl\"><thead><tr><th>num-zeros가</th><th>저자 해석</th><th>조절 수단</th></tr></thead><tbody><tr><td data-label=\"num-zeros가\">늘면</td><td data-label=\"저자 해석\">expert load balance 악화</td><td data-label=\"조절 수단\">expert bias update rate 1e-4</td></tr><tr><td data-label=\"num-zeros가\">줄면</td><td data-label=\"저자 해석\">학습 데이터에 과적합</td><td data-label=\"조절 수단\">AdamW ε 1e-8</td></tr></tbody></table></div><p class=\"cond\"><span class=\"ev-chip\" data-ev=\"orig\">원문</span> lr 5e-5 → 5e-6 cosine · batch 128 · sequence aux loss 1e-6. 저자: SFT 안정성이 이후 RL 수렴에도 중요. <span class=\"ev-chip\" data-ev=\"nd\">미기술</span> 줄면 과적합인 이유.</p>",
-   "evidence": "<p><span class=\"ev-chip\" data-ev=\"orig\">원문</span> Flash §4.2. MiMo(7B dense) SFT 설정은 lr 3e-5 constant · batch 128 · 32K packing (MiMo §3.1).</p><p><span class=\"ev-chip\" data-ev=\"interp\">해석</span> '토큰을 못 받은 expert'는 gradient 0의 직관적 예시로 발표자가 덧붙인 설명입니다.</p>",
+   "section": "5",
+   "section_label": "그 외 범위",
+   "title": "Flash SFT: gradient가 0인 파라미터 수로 MoE 학습 안정성을 본다",
+   "body": "<p><dfn>num-zeros</dfn>가 늘면 load balance 악화, 줄면 과적합 신호라고 저자는 봅니다.</p>",
+   "visual": "<svg class=\"w8svg\" viewBox=\"0 0 960 150\" role=\"img\" aria-label=\"모식도: 토큰을 못 받은 expert는 gradient가 0\" data-main><defs><marker id=\"w8arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" style=\"fill:var(--wire)\"/></marker></defs><g class=\"a\" style=\"--d:0.1\"><rect x=\"0\" y=\"70\" width=\"140\" height=\"70\" rx=\"10\" style=\"fill:var(--blue-s);stroke:var(--blue);stroke-width:1.5\"/><text x=\"70\" y=\"100\" text-anchor=\"middle\" style=\"fill:var(--blue);font-size:15px;font-weight:700\">expert 1</text><text x=\"70\" y=\"124\" text-anchor=\"middle\" style=\"fill:var(--ink2);font-size:13px;font-weight:400\">토큰 5개</text></g><circle cx=\"20\" cy=\"40\" r=\"8\" style=\"fill:var(--blue);--d:0.6\" class=\"a\"/><circle cx=\"45\" cy=\"40\" r=\"8\" style=\"fill:var(--blue);--d:0.65\" class=\"a\"/><circle cx=\"70\" cy=\"40\" r=\"8\" style=\"fill:var(--blue);--d:0.7\" class=\"a\"/><circle cx=\"95\" cy=\"40\" r=\"8\" style=\"fill:var(--blue);--d:0.75\" class=\"a\"/><circle cx=\"120\" cy=\"40\" r=\"8\" style=\"fill:var(--blue);--d:0.8\" class=\"a\"/><g class=\"a\" style=\"--d:0.2\"><rect x=\"160\" y=\"70\" width=\"140\" height=\"70\" rx=\"10\" style=\"fill:var(--blue-s);stroke:var(--blue);stroke-width:1.5\"/><text x=\"230\" y=\"100\" text-anchor=\"middle\" style=\"fill:var(--blue);font-size:15px;font-weight:700\">expert 2</text><text x=\"230\" y=\"124\" text-anchor=\"middle\" style=\"fill:var(--ink2);font-size:13px;font-weight:400\">토큰 4개</text></g><circle cx=\"180\" cy=\"40\" r=\"8\" style=\"fill:var(--blue);--d:0.6\" class=\"a\"/><circle cx=\"205\" cy=\"40\" r=\"8\" style=\"fill:var(--blue);--d:0.65\" class=\"a\"/><circle cx=\"230\" cy=\"40\" r=\"8\" style=\"fill:var(--blue);--d:0.7\" class=\"a\"/><circle cx=\"255\" cy=\"40\" r=\"8\" style=\"fill:var(--blue);--d:0.75\" class=\"a\"/><g class=\"a\" style=\"--d:0.30000000000000004\"><rect x=\"320\" y=\"70\" width=\"140\" height=\"70\" rx=\"10\" style=\"fill:var(--gray-s);stroke:var(--line);stroke-width:1.5\"/><text x=\"390\" y=\"100\" text-anchor=\"middle\" style=\"fill:var(--muted);font-size:15px;font-weight:700\">expert 3</text><text x=\"390\" y=\"124\" text-anchor=\"middle\" style=\"fill:var(--red);font-size:13px;font-weight:700\">토큰 0개 → grad 0</text></g><g class=\"a\" style=\"--d:0.4\"><rect x=\"480\" y=\"70\" width=\"140\" height=\"70\" rx=\"10\" style=\"fill:var(--blue-s);stroke:var(--blue);stroke-width:1.5\"/><text x=\"550\" y=\"100\" text-anchor=\"middle\" style=\"fill:var(--blue);font-size:15px;font-weight:700\">expert 4</text><text x=\"550\" y=\"124\" text-anchor=\"middle\" style=\"fill:var(--ink2);font-size:13px;font-weight:400\">토큰 3개</text></g><circle cx=\"500\" cy=\"40\" r=\"8\" style=\"fill:var(--blue);--d:0.6\" class=\"a\"/><circle cx=\"525\" cy=\"40\" r=\"8\" style=\"fill:var(--blue);--d:0.65\" class=\"a\"/><circle cx=\"550\" cy=\"40\" r=\"8\" style=\"fill:var(--blue);--d:0.7\" class=\"a\"/><g class=\"a\" style=\"--d:0.5\"><rect x=\"640\" y=\"70\" width=\"140\" height=\"70\" rx=\"10\" style=\"fill:var(--gray-s);stroke:var(--line);stroke-width:1.5\"/><text x=\"710\" y=\"100\" text-anchor=\"middle\" style=\"fill:var(--muted);font-size:15px;font-weight:700\">expert 5</text><text x=\"710\" y=\"124\" text-anchor=\"middle\" style=\"fill:var(--red);font-size:13px;font-weight:700\">토큰 0개 → grad 0</text></g><g class=\"a\" style=\"--d:0.6\"><rect x=\"800\" y=\"70\" width=\"140\" height=\"70\" rx=\"10\" style=\"fill:var(--blue-s);stroke:var(--blue);stroke-width:1.5\"/><text x=\"870\" y=\"100\" text-anchor=\"middle\" style=\"fill:var(--blue);font-size:15px;font-weight:700\">expert 6</text><text x=\"870\" y=\"124\" text-anchor=\"middle\" style=\"fill:var(--ink2);font-size:13px;font-weight:400\">토큰 4개</text></g><circle cx=\"820\" cy=\"40\" r=\"8\" style=\"fill:var(--blue);--d:0.6\" class=\"a\"/><circle cx=\"845\" cy=\"40\" r=\"8\" style=\"fill:var(--blue);--d:0.65\" class=\"a\"/><circle cx=\"870\" cy=\"40\" r=\"8\" style=\"fill:var(--blue);--d:0.7\" class=\"a\"/><circle cx=\"895\" cy=\"40\" r=\"8\" style=\"fill:var(--blue);--d:0.75\" class=\"a\"/><text x=\"0\" y=\"18\" text-anchor=\"start\" style=\"fill:var(--muted);font-size:13px;font-weight:400\">한 batch의 토큰이 expert에 나뉘어 들어감 (모식도)</text></svg><div class=\"table-wrap\"><table class=\"tbl\"><thead><tr><th>설정</th><th>값</th></tr></thead><tbody><tr><td data-label=\"설정\" style=\"padding:6px 12px;font-size:14px\">expert bias update rate · AdamW ε</td><td data-label=\"값\" style=\"padding:6px 12px;font-size:14px\">1e-4 · 1e-8 (num-zeros 안정화)</td></tr><tr><td data-label=\"설정\" style=\"padding:6px 12px;font-size:14px\">lr · batch · seq aux loss</td><td data-label=\"값\" style=\"padding:6px 12px;font-size:14px\">5e-5 → 5e-6 cosine · 128 · 1e-6</td></tr></tbody></table></div><p class=\"cond\"><span class=\"ev-chip\" data-ev=\"orig\">저자</span> SFT 안정성이 이후 RL 수렴에도 중요하다. <span class=\"ev-chip\" data-ev=\"nd\">미기술</span> 줄면 과적합인 이유.</p>",
+   "evidence": "<p><span class=\"ev-chip\" data-ev=\"orig\">원문</span> Flash §4.2. MiMo(7B dense) SFT는 lr 3e-5 constant · batch 128 · 32K packing (MiMo §3.1).</p><p><span class=\"ev-chip\" data-ev=\"interp\">해석</span> 'expert가 토큰을 못 받으면 gradient 0'은 num-zeros를 설명하려고 발표자가 덧붙인 예시입니다.</p>",
    "sources": [
     {
      "label": "MiMo-V2-Flash §4.2 (p.14–15)",
@@ -404,59 +400,59 @@
    "ids": "Flash · §4.2 SFT",
    "part": "main",
    "layout": "wide",
-   "src_visible": 1
+   "src_visible": 2
   },
   {
-   "key": "flash-eval",
+   "key": "context",
    "kind": "result",
-   "seconds": 60,
-   "term": "Table 9 · 부록 C",
-   "section": "7",
-   "section_label": "나머지 담당 범위",
-   "title": "Table 9 · 부록 C: 오픈모델 최상위권, 검색 agent는 context를 줄여서 올렸다",
-   "body": "<p>평가는 결론만 봅니다.</p>",
-   "visual": "<div class=\"table-wrap\" data-main><table class=\"tbl\"><thead><tr><th>Benchmark</th><th>MiMo-V2-Flash</th><th>Kimi-K2 Thinking</th><th>DeepSeek-V3.2 Thinking</th></tr></thead><tbody><tr><td data-label=\"Benchmark\">AIME 2025</td><td data-label=\"MiMo-V2-Flash\">94.1</td><td data-label=\"Kimi-K2 Thinking\">94.5</td><td data-label=\"DeepSeek-V3.2 Thinking\">93.1</td></tr><tr><td data-label=\"Benchmark\">SWE-Bench Verified</td><td data-label=\"MiMo-V2-Flash\"><b>73.4</b></td><td data-label=\"Kimi-K2 Thinking\">71.3</td><td data-label=\"DeepSeek-V3.2 Thinking\">73.1</td></tr><tr><td data-label=\"Benchmark\">LongBench V2</td><td data-label=\"MiMo-V2-Flash\"><b>60.6</b></td><td data-label=\"Kimi-K2 Thinking\">48.1</td><td data-label=\"DeepSeek-V3.2 Thinking\">58.4</td></tr><tr><td data-label=\"Benchmark\">Arena-Hard (Hard Prompt)</td><td data-label=\"MiMo-V2-Flash\">54.1</td><td data-label=\"Kimi-K2 Thinking\">71.9</td><td data-label=\"DeepSeek-V3.2 Thinking\">53.4</td></tr><tr><td data-label=\"Benchmark\" class=\"em\">BrowseComp (w/ Context Manage)</td><td data-label=\"MiMo-V2-Flash\" class=\"em\">45.4 → 58.3</td><td data-label=\"Kimi-K2 Thinking\" class=\"em\">60.2</td><td data-label=\"DeepSeek-V3.2 Thinking\" class=\"em\">67.6</td></tr></tbody></table></div><p class=\"cond\"><span class=\"ev-chip\" data-ev=\"orig\">부록 C</span> context 사용률이 30%만 넘어도 요약 → 전체 기록은 파일로 보관 → 요약만 남김. Deep Research 5–10% 향상. 저자: \"적게, 잘 관리된 context가 더 정확하다.\"</p>",
-   "evidence": "<p><span class=\"ev-chip\" data-ev=\"table\">표</span> Flash Table 9에서 5행 · 3열만 옮김(Gemini-3.0 Pro · Claude Sonnet 4.5 · GPT-5 High 열 생략).</p><p><span class=\"ev-chip\" data-ev=\"orig\">원문</span> 부록 C: DeepSeek-V3.2의 tool-call history를 버리는 방식이 더 좋다는 결과와 일치한다고 씀.</p>",
+   "seconds": 55,
+   "term": "부록 C",
+   "section": "5",
+   "section_label": "그 외 범위",
+   "title": "부록 C: 검색 agent는 context를 일찍 줄여서 45.4 → 58.3",
+   "body": "<p>256K까지 학습한 모델인데 context를 30%만 써도 요약합니다. 저자 한 줄: \"적게, 잘 관리된 context가 더 정확하다.\"</p>",
+   "visual": "<svg class=\"w8svg\" viewBox=\"0 0 900 235\" role=\"img\" aria-label=\"context 30%에서 압축, BrowseComp 45.4에서 58.3\" data-main><defs><marker id=\"w8arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" style=\"fill:var(--wire)\"/></marker></defs><text x=\"0\" y=\"20\" text-anchor=\"start\" style=\"fill:var(--muted);font-size:13px;font-weight:400\">context 창 (모식도)</text><rect x=\"0\" y=\"32\" width=\"600\" height=\"34\" rx=\"6\" style=\"fill:var(--gray-s);stroke:var(--line);stroke-width:1.5\"/><rect x=\"0\" y=\"32\" width=\"180\" height=\"34\" rx=\"6\" style=\"fill:var(--orange);--d:0.2\" class=\"g\"/><line x1=\"180\" y1=\"26\" x2=\"180\" y2=\"72\" style=\"stroke:var(--red);stroke-width:2;stroke-dasharray:4 3\"/><text x=\"180\" y=\"90\" text-anchor=\"middle\" style=\"fill:var(--red);font-size:14px;font-weight:700\">30%</text><text x=\"195\" y=\"55\" text-anchor=\"start\" style=\"fill:var(--ink2);font-size:13px;font-weight:400;--d:0.8\" class=\"a\">← 여기서 요약 · 전체 기록은 파일로 · 요약만 남김</text><text x=\"0\" y=\"152\" text-anchor=\"start\" style=\"fill:var(--ink);font-size:15px;font-weight:600\">BrowseComp 기본</text><rect x=\"200\" y=\"130\" width=\"408.59999999999997\" height=\"32\" rx=\"4\" style=\"fill:var(--faint);--d:1.0\" class=\"g\"/><text x=\"613.5999999999999\" y=\"152\" text-anchor=\"start\" style=\"fill:var(--ink2);font-size:16px;font-weight:700;--d:1.4\" class=\"a\">45.4</text><text x=\"0\" y=\"202\" text-anchor=\"start\" style=\"fill:var(--ink);font-size:15px;font-weight:600\">+ Context Management</text><rect x=\"200\" y=\"180\" width=\"524.6999999999999\" height=\"32\" rx=\"4\" style=\"fill:var(--orange);--d:1.3\" class=\"g\"/><text x=\"729.6999999999999\" y=\"202\" text-anchor=\"start\" style=\"fill:var(--orange);font-size:16px;font-weight:700;--d:1.7\" class=\"a\">58.3</text></svg><p class=\"cond\"><span class=\"ev-chip\" data-ev=\"orig\">원문</span> 도구 · 문서를 파일로 두고 Bash로 꺼내 씀. Deep Research 5–10% 향상. DeepSeek-V3.2의 tool history 버리기 결과와 일치.</p>",
+   "evidence": "<p><span class=\"ev-chip\" data-ev=\"orig\">원문</span> Flash 부록 C(p.31), §4.5.2 · Table 9(BrowseComp 45.4, w/ Context Manage 58.3). 다른 평가(Table 9): SWE-Bench Verified 73.4 · LongBench V2 60.6로 오픈모델 최고권, Arena-Hard Hard Prompt 54.1은 약점 — 부록 [[@app-table9]].</p>",
    "sources": [
-    {
-     "label": "MiMo-V2-Flash Table 9 (p.20)",
-     "url": "https://arxiv.org/pdf/2601.02780v2#page=20"
-    },
     {
      "label": "MiMo-V2-Flash 부록 C (p.31)",
      "url": "https://arxiv.org/pdf/2601.02780v2#page=31"
+    },
+    {
+     "label": "MiMo-V2-Flash Table 9 (p.20)",
+     "url": "https://arxiv.org/pdf/2601.02780v2#page=20"
     }
    ],
-   "ids": "Flash · 평가 · 부록 C",
+   "ids": "Flash · 부록 C",
    "part": "main",
    "layout": "wide",
-   "src_visible": 1
+   "src_visible": 2
   },
   {
    "key": "summary",
    "kind": "summary",
    "seconds": 40,
    "term": "정리",
-   "section": "8",
+   "section": "6",
    "section_label": "정리",
-   "title": "정리: MiMo는 섞어서 다퉜고, Flash는 따로 키워서 판단을 합쳤다",
-   "body": "<p>세 줄로 줄이면 이렇습니다.</p>",
-   "visual": "<div class=\"flow vertical\" data-main><div class=\"bx gray\"><div class=\"t\">① MiMo: 한 RL 안에서 도메인이 간섭</div><div class=\"d\">RL-Zero 후반 코드↑ 수학↓ · SFT를 거친 RL이 천장이 높음 (Table 5)</div></div><div class=\"bx orange\"><div class=\"t\">② Flash MOPD: 도메인별 teacher → 토큰별 증류</div><div class=\"d\">Reverse KL을 미분하면 RL loss 꼴 · advantage만 teacher 점수로 교체</div></div><div class=\"bx blue\"><div class=\"t\">③ 결과: teacher 도메인은 따라잡음, see-saw는 일부 남음</div><div class=\"d\">AIME 2025 94.1 (teacher 93.9) · 글쓰기 −3.9 · 검색 −6.3 (Table 7)</div></div></div>",
-   "evidence": "<p>[[@mimo-interfere]] · [[@eq67]] · [[@table7]]</p>",
+   "title": "정리: 따로 키운 teacher의 판단을 토큰 단위로 모으면 see-saw가 줄어든다",
+   "body": "<p>처음 본 네 칸으로 다시.</p>",
+   "visual": "<div class=\"flow vertical\" data-main><div class=\"bx red a\" style=\"--d:.1\"><div class=\"t\">① 문제 · see-saw effect</div><div class=\"d\">MiMo RL-Zero 후반 코드↑ 수학↓ · Qwen3 일반 RL 후 AIME −2.4</div></div><div class=\"bx orange a\" style=\"--d:.3\"><div class=\"t\">② 해법 · MOPD</div><div class=\"d\">도메인 teacher를 따로 키우고 student가 on-policy로 모두에게 배움</div></div><div class=\"bx blue a\" style=\"--d:.5\"><div class=\"t\">③ 학습 원리 · 토큰별 보상</div><div class=\"d\">Reverse KL을 미분하면 RL loss 꼴, advantage만 teacher 점수</div></div><div class=\"bx green a\" style=\"--d:.7\"><div class=\"t\">④ 결과 · Table 7</div><div class=\"d\">AIME 2025 94.1 (teacher 93.9) · BrowseComp −6.3 · 글쓰기 −3.9</div></div></div>",
+   "evidence": "<p>[[@mimo-interfere]] · [[@seesaw]] · [[@eq56]] · [[@table7]]</p>",
    "sources": [
     {
      "label": "MiMo §3.6 (p.18)",
      "url": "https://arxiv.org/pdf/2505.07608v2#page=18"
     },
     {
-     "label": "MiMo-V2-Flash §4.1 · §4.4 (p.11–18)",
+     "label": "MiMo-V2-Flash §4.1 · §4.4 · Table 7",
      "url": "https://arxiv.org/pdf/2601.02780v2#page=11"
     }
    ],
    "ids": "Post-training · 정리",
    "part": "main",
    "layout": "wide",
-   "src_visible": 1
+   "src_visible": 2
   },
   {
    "key": "app-derive",
@@ -507,6 +503,48 @@
     }
    ],
    "ids": "부록 · Table 7",
+   "layout": "wide",
+   "src_visible": 1
+  },
+  {
+   "key": "app-table9",
+   "part": "appendix",
+   "section": "A",
+   "section_label": "부록",
+   "src_visible": 1,
+   "title": "부록: Flash Table 9 일부 — 오픈모델과 비교",
+   "body": "<p>Gemini-3.0 Pro · Claude Sonnet 4.5 · GPT-5 High 열과 일부 행 생략.</p>",
+   "visual": "<div class=\"table-wrap\" data-main><table class=\"tbl\"><thead><tr><th>Benchmark</th><th>MiMo-V2-Flash</th><th>Kimi-K2 Thinking</th><th>DeepSeek-V3.2 Thinking</th></tr></thead><tbody><tr><td data-label=\"Benchmark\" style=\"padding:6px 12px;font-size:14px\">MMLU-Pro</td><td data-label=\"MiMo-V2-Flash\" style=\"padding:6px 12px;font-size:14px\">84.9</td><td data-label=\"Kimi-K2 Thinking\" style=\"padding:6px 12px;font-size:14px\">84.6</td><td data-label=\"DeepSeek-V3.2 Thinking\" style=\"padding:6px 12px;font-size:14px\">85.0</td></tr><tr><td data-label=\"Benchmark\" style=\"padding:6px 12px;font-size:14px\">GPQA-Diamond</td><td data-label=\"MiMo-V2-Flash\" style=\"padding:6px 12px;font-size:14px\">84.3</td><td data-label=\"Kimi-K2 Thinking\" style=\"padding:6px 12px;font-size:14px\">84.5</td><td data-label=\"DeepSeek-V3.2 Thinking\" style=\"padding:6px 12px;font-size:14px\">82.4</td></tr><tr><td data-label=\"Benchmark\" style=\"padding:6px 12px;font-size:14px\">AIME 2025</td><td data-label=\"MiMo-V2-Flash\" style=\"padding:6px 12px;font-size:14px\">94.1</td><td data-label=\"Kimi-K2 Thinking\" style=\"padding:6px 12px;font-size:14px\">94.5</td><td data-label=\"DeepSeek-V3.2 Thinking\" style=\"padding:6px 12px;font-size:14px\">93.1</td></tr><tr><td data-label=\"Benchmark\" style=\"padding:6px 12px;font-size:14px\">LiveCodeBench-v6</td><td data-label=\"MiMo-V2-Flash\" style=\"padding:6px 12px;font-size:14px\">85.1</td><td data-label=\"Kimi-K2 Thinking\" style=\"padding:6px 12px;font-size:14px\">83.1</td><td data-label=\"DeepSeek-V3.2 Thinking\" style=\"padding:6px 12px;font-size:14px\">83.3</td></tr><tr><td data-label=\"Benchmark\" style=\"padding:6px 12px;font-size:14px\">Arena-Hard (Hard Prompt)</td><td data-label=\"MiMo-V2-Flash\" style=\"padding:6px 12px;font-size:14px\">54.1</td><td data-label=\"Kimi-K2 Thinking\" style=\"padding:6px 12px;font-size:14px\">71.9</td><td data-label=\"DeepSeek-V3.2 Thinking\" style=\"padding:6px 12px;font-size:14px\">53.4</td></tr><tr><td data-label=\"Benchmark\" style=\"padding:6px 12px;font-size:14px\">LongBench V2</td><td data-label=\"MiMo-V2-Flash\" style=\"padding:6px 12px;font-size:14px\">60.6</td><td data-label=\"Kimi-K2 Thinking\" style=\"padding:6px 12px;font-size:14px\">48.1</td><td data-label=\"DeepSeek-V3.2 Thinking\" style=\"padding:6px 12px;font-size:14px\">58.4</td></tr><tr><td data-label=\"Benchmark\" style=\"padding:6px 12px;font-size:14px\">SWE-Bench Verified</td><td data-label=\"MiMo-V2-Flash\" style=\"padding:6px 12px;font-size:14px\">73.4</td><td data-label=\"Kimi-K2 Thinking\" style=\"padding:6px 12px;font-size:14px\">71.3</td><td data-label=\"DeepSeek-V3.2 Thinking\" style=\"padding:6px 12px;font-size:14px\">73.1</td></tr><tr><td data-label=\"Benchmark\" style=\"padding:6px 12px;font-size:14px\">BrowseComp (w/ Context Manage)</td><td data-label=\"MiMo-V2-Flash\" style=\"padding:6px 12px;font-size:14px\">45.4 (58.3)</td><td data-label=\"Kimi-K2 Thinking\" style=\"padding:6px 12px;font-size:14px\">– (60.2)</td><td data-label=\"DeepSeek-V3.2 Thinking\" style=\"padding:6px 12px;font-size:14px\">51.4 (67.6)</td></tr><tr><td data-label=\"Benchmark\" style=\"padding:6px 12px;font-size:14px\">τ²-Bench</td><td data-label=\"MiMo-V2-Flash\" style=\"padding:6px 12px;font-size:14px\">80.3</td><td data-label=\"Kimi-K2 Thinking\" style=\"padding:6px 12px;font-size:14px\">74.3</td><td data-label=\"DeepSeek-V3.2 Thinking\" style=\"padding:6px 12px;font-size:14px\">80.3</td></tr></tbody></table></div>",
+   "evidence": "<p><span class=\"ev-chip\" data-ev=\"table\">표</span> Flash Table 9 (p.20).</p>",
+   "sources": [
+    {
+     "label": "MiMo-V2-Flash Table 9 (p.20)",
+     "url": "https://arxiv.org/pdf/2601.02780v2#page=20"
+    }
+   ],
+   "ids": "부록 · Table 9",
+   "layout": "wide"
+  },
+  {
+   "key": "compare",
+   "section": "A",
+   "section_label": "부록",
+   "title": "부록: 네 방식 비교표 — 같은 조건 비교는 아니다",
+   "body": "<p>같은 질문에 각 방식이 무엇을 내놓았는지입니다.</p>",
+   "visual": "<div class=\"table-wrap\" data-main><table class=\"tbl\"><thead><tr><th>방식</th><th>학습 신호</th><th>student가 자기 답으로 배우나</th><th>결과에서 본 것</th></tr></thead><tbody><tr><td data-label=\"방식\">① 순차 학습 (Qwen3)</td><td data-label=\"학습 신호\">단계별 보상</td><td data-label=\"student가 자기 답으로 배우나\">예 (RL 단계)</td><td data-label=\"결과에서 본 것\">AIME'24 −2.4 · LCB −2.7 (Table 22)</td></tr><tr><td data-label=\"방식\">② 오프라인 증류 SFT (V3 · GLM-4.5)</td><td data-label=\"학습 신호\">expert 답 따라 쓰기</td><td data-label=\"student가 자기 답으로 배우나\">아니오</td><td data-label=\"결과에서 본 것\">—</td></tr><tr><td data-label=\"방식\">③ 가중치 merge (Command A)</td><td data-label=\"학습 신호\">없음 (파라미터 평균)</td><td data-label=\"student가 자기 답으로 배우나\">—</td><td data-label=\"결과에서 본 것\">—</td></tr><tr><td data-label=\"방식\" class=\"em\">④ MOPD (Flash)</td><td data-label=\"학습 신호\" class=\"em\">토큰별 teacher 점수 + ORM</td><td data-label=\"student가 자기 답으로 배우나\" class=\"em\"><b>예</b></td><td data-label=\"결과에서 본 것\" class=\"em\">teacher 도메인 대부분 ≥ teacher · 글쓰기 −3.9 · 검색 −6.3</td></tr></tbody></table></div><p class=\"cond\"><span class=\"ev-chip\" data-ev=\"interp\">해석</span> 같은 조건 비교가 아니다. 각 논문이 자기 방식만 보고했으므로 숫자를 직접 겨루면 안 된다.</p>",
+   "evidence": "<p><span class=\"ev-chip\" data-ev=\"interp\">해석</span> ②③ 결과 칸은 해당 논문이 이 질문(see-saw)에 대해 같은 형식의 전후 비교를 내지 않아 비웠습니다.</p>",
+   "sources": [
+    {
+     "label": "Qwen3 Table 22 · §4.7",
+     "url": "https://arxiv.org/abs/2505.09388"
+    },
+    {
+     "label": "MiMo-V2-Flash Table 7 (p.12)",
+     "url": "https://arxiv.org/pdf/2601.02780v2#page=12"
+    }
+   ],
+   "ids": "RQ · 정리 비교",
+   "part": "appendix",
    "layout": "wide",
    "src_visible": 1
   }
