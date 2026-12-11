@@ -6,6 +6,12 @@
 ## @mimo-recipe
 Part 1, MiMo입니다. 후학습은 Base에서 두 갈래였습니다. 하나는 SFT 없이 바로 RL한 RL-Zero, 다른 하나는 약 50만 샘플로 SFT한 뒤 RL한 최종 모델입니다. RL은 둘 다 같은 설정인데, 정답을 규칙으로 확인할 수 있는 수학 10만, 코드 3만 문제만 썼고 보상도 정답 여부뿐입니다. 알고리즘은 GRPO를 조금 고친 것이고 상세는 Alignment 파트에서 다룹니다. RL이 수학과 코드에 한정됐다는 점을 기억해 주세요.
 
+## @mimo-final
+Part 1을 마무리하는 MiMo-7B-RL 성적표입니다. 7B인데 수학과 코드는 o1-mini를 넘고, AIME 2025는 55.4로 이 표 최고입니다. 반대로 MMLU-Pro나 IF-Eval 같은 일반 능력은 GPT-4o보다 한참 낮습니다. RL을 수학과 코드에만 했으니 자연스러운 결과고, 그래서 Flash는 도메인을 넓혀야 했습니다.
+
+## @flash-final
+Part 2를 마무리하는 MiMo-V2-Flash 성적표입니다. 오픈모델 Kimi-K2, DeepSeek-V3.2와 비교하면 LongBench V2, SWE-Bench Multilingual, LiveCodeBench에서 앞서고, Arena-Hard Hard Prompt와 HMMT, BrowseComp는 뒤집니다. 앞서 Table 7에서 본 약한 도메인이 여기서도 약점으로 남아 있습니다.
+
 ## @mimo-sft-rl
 두 갈래의 결과입니다. 파란 막대 RL-Zero도 base 대비 크게 오르지만, 주황 막대 SFT 후 RL이 세 벤치마크 모두 가장 높습니다. 저자 말로는 바로 RL하면 상승폭이 크고, SFT를 거치면 천장이 높습니다. 그런데 RL-Zero를 돌리다가 문제가 하나 보였습니다.
 
