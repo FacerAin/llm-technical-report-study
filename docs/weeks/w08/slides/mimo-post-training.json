@@ -363,7 +363,7 @@
    "section_label": "Part 2 · Flash",
    "title": "Surrogate loss: 식 (6)의 gradient가 나오도록 거꾸로 만든 loss다",
    "body": "<p>학습 코드는 gradient가 아니라 loss를 받습니다. 그래서 미분하면 (6)이 되는 loss를 만듭니다.</p>",
-   "visual": "<div class=\"flow vertical\" data-main><div class=\"bx gray a\" style=\"--d:.1\"><div class=\"k\">① 원하는 gradient · 식 (6)</div><span data-math=\"s1\"></span></div><div class=\"bx blue a\" style=\"--d:.5\"><div class=\"k\">② 점수를 상수로 고정(sg)한 loss — 미분하면 ①과 같다</div><span data-math=\"s2\"></span></div><div class=\"bx orange a\" style=\"--d:.9\"><div class=\"k\">③ 답은 추론 엔진 \\(\\mu_\\theta\\)가 썼으니 비율 \\(w_t\\)로 보정 → 식 (7)</div><span data-math=\"s3\"></span></div></div><p class=\"cond\"><span class=\"ev-chip\" data-ev=\"interp\">해석</span> sg(stop-gradient) = \"이 값은 미분하지 마\". 점수까지 미분하면 (6)과 달라진다. GRPO loss도 같은 방식으로 만든다.</p>",
+   "visual": "<div class=\"flow vertical\" data-main><div class=\"bx gray a\" style=\"--d:.1\"><div class=\"k\">① 원하는 gradient · 식 (6)</div><span data-math=\"s1\"></span></div><div class=\"bx blue a\" style=\"--d:.5\"><div class=\"k\">② 점수를 상수로 고정(sg)한 loss — 미분하면 ①과 같다</div><span data-math=\"s2\"></span></div><div class=\"bx orange a\" style=\"--d:.9\"><div class=\"k\">③ 답은 추론 엔진 \\(\\mu_\\theta\\)가 썼으니 비율 \\(w_t\\)로 보정 → 식 (7)</div><span data-math=\"s3\"></span></div></div><p class=\"cond\"><span class=\"ev-chip\" data-ev=\"interp\">해석</span> sg = stop-gradient (PyTorch의 .detach()): \"이 값은 상수로, 미분하지 마\". surrogate = 대리 loss. 점수까지 미분하면 (6)과 달라진다. GRPO loss도 같은 방식으로 만든다.</p>",
    "math": {
     "s1": {
      "tex": "\\nabla\\mathcal{L} = -\\,\\mathbb{E}_{y\\sim\\pi_\\theta}\\big[\\hat{A}_t\\;\\nabla\\log\\pi_\\theta(y_t)\\big],\\qquad \\hat{A}_t=\\log\\tfrac{\\pi_{\\text{dom}}(y_t)}{\\pi_\\theta(y_t)}"
