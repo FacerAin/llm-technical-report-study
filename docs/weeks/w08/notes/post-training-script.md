@@ -40,7 +40,7 @@ MOPD의 마지막 단계에서 실제로 무슨 일이 일어나는지 그림으
 마지막 식 9가 실제로 쓰는 보상입니다. 앞에서 본 teacher 토큰 점수에, 응답이 맞았는지를 보는 ORM advantage를 α배 해서 더합니다. ORM은 응답 끝에 한 번 매기는 점수인데, 학습할 땐 토큰마다 가중치가 필요해서 그 한 값을 모든 토큰에 똑같이 복사합니다. 그래서 틀린 풀이 안의 맞는 단계, 홀수는이나 50개도 같이 깎입니다. 이게 ORM의 약점이고, teacher 점수가 토큰마다 달라서 이걸 덜어 줍니다. 합을 보면 틀린 풀이에서도 곱하기 50 이후가 가장 크게 깎입니다. 즉 teacher 점수는 어디서 틀렸는지, ORM은 결국 맞았는지를 알려 줍니다. 숫자는 설명용이고 α 값은 논문에 없습니다.
 
 ## @table7
-결과입니다. MOPD 후 student 점수에서 도메인별 최고 teacher 점수를 뺀 값입니다. 대부분 0 근처이거나 양수, 즉 teacher를 따라잡거나 넘었습니다. 크게 떨어진 건 두 개, BrowseComp 6.3점과 창작 글쓰기 3.9점인데, 둘 다 파란색 RL teacher가 아닌 도메인입니다. 저자는 모든 도메인에서 최고 teacher 성능을 유지한다고 쓰지만, 표 안에서는 see-saw가 일부 남아 있습니다.
+결과입니다. MOPD 후 student 점수에서 도메인별 최고 teacher 점수를 뺀 값입니다. 대부분 0 근처이거나 양수, 즉 teacher를 따라잡거나 넘었습니다. 크게 떨어진 건 두 개, BrowseComp 6.3점과 창작 글쓰기 3.9점인데, 둘 다 best teacher가 RL 모델이 아닌 도메인입니다. 주의할 점은, BrowseComp도 search agent RL은 했다는 겁니다. 다만 그 RL 모델이 SFT 체크포인트보다 BrowseComp 점수가 낮아서, 표의 best teacher가 SFT로 찍혔습니다. 왜 그런지는 논문에 없습니다. 저자는 모든 도메인에서 최고 teacher 성능을 유지한다고 쓰지만, 표 안에서는 see-saw가 일부 남아 있습니다.
 
 ## @flash-sft
 나머지 범위는 짧게 보겠습니다. Flash SFT에서 저자는 gradient가 0인 파라미터 수, num-zeros를 봅니다. MoE에서 토큰을 하나도 못 받은 expert는 gradient가 전부 0이라, 이 값이 늘면 load balance가 나빠지는 신호입니다. 줄면 과적합이라는데 이유는 안 적었습니다. 조절 수단은 expert bias update rate와 AdamW epsilon입니다.
@@ -49,8 +49,8 @@ MOPD의 마지막 단계에서 실제로 무슨 일이 일어나는지 그림으
 부록 C입니다. 256K까지 학습한 모델인데, 검색 agent에서는 context를 30%만 써도 요약하고 전체 기록은 파일로 빼 둡니다. 이렇게 해서 BrowseComp가 45.4에서 58.3이 됐습니다. 저자 한 줄은 적게, 잘 관리된 context가 더 정확하다입니다.
 
 ## @limits
-마지막으로 Flash 이후 MOPD를 쓴 2026년 리포트들을 보면, 어려운 점이 세 가지로 모입니다. 첫째, teacher 만들기입니다. 도메인마다 RL로 teacher를 따로 키워야 하고, 좋은 teacher가 없는 도메인은 Table 7처럼 약합니다. GLM-5는 순차 RL의 이전 단계 체크포인트를 그대로 teacher로 쓰고, Nemotron 3 Ultra는 갱신된 student에서 teacher를 다시 갈라 MOPD를 두 번 돌립니다. 둘째, agent 궤적이 길어질수록 student가 쓴 앞부분이 teacher가 본 적 없는 상황이 돼서 teacher 점수를 믿기 어렵습니다. KAT-Coder-V2.5와 Nemotron은 teacher 데이터로 먼저 SFT해서 출발점을 맞추고, KAT은 어긋난 토큰의 가중치를 낮춥니다. 셋째, 토큰 점수는 student가 실제로 쓴 토큰에만 붙어서, student가 거의 안 뽑는 추론 경로는 배울 수가 없습니다. Nemotron도 이건 아직 열린 문제라고 씁니다.
+마지막으로 Flash 이후 MOPD를 쓴 2026년 리포트들을 보면, 어려운 점이 세 가지로 모입니다. 첫째, teacher 만들기입니다. 도메인마다 RL로 teacher를 따로 키워야 하고, RL을 해도 teacher가 충분히 강하지 않으면, Table 7의 BrowseComp처럼 student도 약하게 남습니다. GLM-5는 순차 RL의 이전 단계 체크포인트를 그대로 teacher로 쓰고, Nemotron 3 Ultra는 갱신된 student에서 teacher를 다시 갈라 MOPD를 두 번 돌립니다. 둘째, agent 궤적이 길어질수록 student가 쓴 앞부분이 teacher가 본 적 없는 상황이 돼서 teacher 점수를 믿기 어렵습니다. KAT-Coder-V2.5와 Nemotron은 teacher 데이터로 먼저 SFT해서 출발점을 맞추고, KAT은 어긋난 토큰의 가중치를 낮춥니다. 셋째, 토큰 점수는 student가 실제로 쓴 토큰에만 붙어서, student가 거의 안 뽑는 추론 경로는 배울 수가 없습니다. Nemotron도 이건 아직 열린 문제라고 씁니다.
 
 ## @summary
-처음 세 칸으로 정리하면, 문제는 한 RL 안에서 도메인이 간섭한다는 것, Flash의 답은 도메인 teacher를 따로 키운 뒤 토큰 단위로 판단을 합치는 것, 수식은 RL과 같은 꼴입니다. 결과는 RL teacher가 있는 도메인은 따라잡았고, 나머지는 일부 떨어졌습니다.
+처음 세 칸으로 정리하면, 문제는 한 RL 안에서 도메인이 간섭한다는 것, Flash의 답은 도메인 teacher를 따로 키운 뒤 토큰 단위로 판단을 합치는 것, 수식은 RL과 같은 꼴입니다. 결과는 best teacher가 RL인 도메인은 따라잡았고, 나머지는 일부 떨어졌습니다.
 
