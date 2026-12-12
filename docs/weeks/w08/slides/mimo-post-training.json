@@ -74,6 +74,9 @@
   "τ²-Bench",
   "KAT",
   "MATH",
+  "Playwright",
+  "Stack",
+  "GitHub",
   "GPT",
   "QwQ",
   "SuperGPQA",
@@ -650,6 +653,25 @@
    "ids": "부록 · Table 7",
    "layout": "wide",
    "src_visible": 1
+  },
+  {
+   "key": "app-teachers",
+   "part": "appendix",
+   "section": "A",
+   "section_label": "부록",
+   "src_visible": 1,
+   "title": "부록: 도메인 teacher는 Stage 2에서 이렇게 만든다 (Flash §4.3)",
+   "body": "<p>Stage 1 SFT 다음 단계에서 도메인별로 RL합니다. 상세는 Alignment & RL 파트.</p>",
+   "visual": "<div class=\"table-wrap\" data-main><table class=\"tbl\"><thead><tr><th>teacher (도메인)</th><th>학습 과제 · 환경</th><th>보상</th></tr></thead><tbody><tr><td data-label=\"teacher (도메인)\" style=\"padding:6px 12px;font-size:14px\"><b>수학 · 코드 · 논리</b> (non-agentic)</td><td data-label=\"학습 과제 · 환경\" style=\"padding:6px 12px;font-size:14px\">정답이 있는 문제-풀이 쌍, single-turn</td><td data-label=\"보상\" style=\"padding:6px 12px;font-size:14px\">프로그램 검증 + LLM judge 혼합</td></tr><tr><td data-label=\"teacher (도메인)\" style=\"padding:6px 12px;font-size:14px\"><b>helpfulness · safety</b> (non-agentic)</td><td data-label=\"학습 과제 · 환경\" style=\"padding:6px 12px;font-size:14px\">열린 대화</td><td data-label=\"보상\" style=\"padding:6px 12px;font-size:14px\">rubric + 참조 답안 기반 LLM judge</td></tr><tr><td data-label=\"teacher (도메인)\" style=\"padding:6px 12px;font-size:14px\"><b>Code Agent (SWE)</b></td><td data-label=\"학습 과제 · 환경\" style=\"padding:6px 12px;font-size:14px\">실제 GitHub issue 90K · 8개 언어 컨테이너 환경 · 도구 bash/str_replace/finish</td><td data-label=\"보상\" style=\"padding:6px 12px;font-size:14px\">unit test 통과</td></tr><tr><td data-label=\"teacher (도메인)\" style=\"padding:6px 12px;font-size:14px\"><b>Terminal Agent</b></td><td data-label=\"학습 과제 · 환경\" style=\"padding:6px 12px;font-size:14px\">Stack Overflow/Exchange → 약 30K 과제 (Dockerfile + test)</td><td data-label=\"보상\" style=\"padding:6px 12px;font-size:14px\">test 통과</td></tr><tr><td data-label=\"teacher (도메인)\" style=\"padding:6px 12px;font-size:14px\"><b>Web Dev Agent</b></td><td data-label=\"학습 과제 · 환경\" style=\"padding:6px 12px;font-size:14px\">실제 웹페이지에서 질문 역생성, 8개 카테고리</td><td data-label=\"보상\" style=\"padding:6px 12px;font-size:14px\">Playwright 렌더링 영상 → 멀티모달 verifier</td></tr><tr><td data-label=\"teacher (도메인)\" style=\"padding:6px 12px;font-size:14px\"><b>Search Agent</b></td><td data-label=\"학습 과제 · 환경\" style=\"padding:6px 12px;font-size:14px\">150K · 도구 search/open/find · fact-graph 확장으로 질문 합성</td><td data-label=\"보상\" style=\"padding:6px 12px;font-size:14px\">검증 가능한 정답</td></tr><tr><td data-label=\"teacher (도메인)\" style=\"padding:6px 12px;font-size:14px\"><b>Function-calling Agent</b></td><td data-label=\"학습 과제 · 환경\" style=\"padding:6px 12px;font-size:14px\">50K · 합성 앱 환경, tool-call graph(데이터 · 논리 의존)</td><td data-label=\"보상\" style=\"padding:6px 12px;font-size:14px\">미기술</td></tr></tbody></table></div>",
+   "evidence": "<p><span class=\"ev-chip\" data-ev=\"orig\">원문</span> Flash §4.3.1 Non-Agentic RL, §4.3.2 Agentic RL, Table 8(Code Agent 90K Real/Real, Code Agent 30K Real/Synthesized, Search Agent 150K Real/Synthesized, General Agent 50K Synthesized/Synthesized). 코드 agent 환경 구성 성공률 70%, 동시 pod 10,000+. Fig. 4: code agent RL 약 120K 환경에서 SWE-Bench 상승, Fig. 5: 다른 도메인으로도 일반화.</p><p><span class=\"ev-chip\" data-ev=\"interp\">해석</span> Table 8의 30K 행을 Terminal Agent(약 30,000 queries)로 대응시킨 것과, 'Stage 1 SFT 모델에서 출발'은 발표자 정리입니다. 벤치마크 ↔ teacher 대응표, RL 알고리즘 하이퍼파라미터, Function-calling 보상은 원문에 없습니다.</p>",
+   "sources": [
+    {
+     "label": "MiMo-V2-Flash §4.3 · Table 8 (p.15–17)",
+     "url": "https://arxiv.org/pdf/2601.02780v2#page=15"
+    }
+   ],
+   "ids": "부록 · teacher 만들기",
+   "layout": "wide"
   },
   {
    "key": "compare",
