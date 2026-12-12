@@ -49,7 +49,7 @@ MOPD의 마지막 단계에서 실제로 무슨 일이 일어나는지 그림으
 부록 C입니다. 256K까지 학습한 모델인데, 검색 agent에서는 context를 30%만 써도 요약하고 전체 기록은 파일로 빼 둡니다. 이렇게 해서 BrowseComp가 45.4에서 58.3이 됐습니다. 저자 한 줄은 적게, 잘 관리된 context가 더 정확하다입니다.
 
 ## @limits
-끝으로 Flash 이후 MOPD를 쓴 2026년 리포트들이 밝힌 한계입니다. 공통된 약점은 student가 teacher 분포를 벗어날 때입니다. 긴 agent 궤적에서 student가 쓴 앞부분이 teacher가 본 적 없는 상황이 되면, teacher 점수 자체를 믿기 어렵습니다. KAT-Coder-V2.5는 teacher 데이터로 먼저 SFT하고 어긋난 토큰의 가중치를 낮췄고, Nemotron 3 Ultra도 MOPD 전에 가벼운 SFT warmup을 넣었습니다. 또 student가 거의 안 뽑는 경로는 토큰 점수로 배울 수 없어서, Nemotron은 MOPD를 두 번 반복합니다. GLM-5는 같은 식을 순차 RL에서 잊은 능력을 되찾는 데 썼습니다. Flash Table 7에서 BrowseComp가 가장 크게 떨어진 것도 첫 번째 한계와 맞닿아 있다고 봅니다.
+마지막으로 Flash 이후 MOPD를 쓴 2026년 리포트들을 보면, 어려운 점이 세 가지로 모입니다. 첫째, teacher 만들기입니다. 도메인마다 RL로 teacher를 따로 키워야 하고, 좋은 teacher가 없는 도메인은 Table 7처럼 약합니다. GLM-5는 순차 RL의 이전 단계 체크포인트를 그대로 teacher로 쓰고, Nemotron 3 Ultra는 갱신된 student에서 teacher를 다시 갈라 MOPD를 두 번 돌립니다. 둘째, agent 궤적이 길어질수록 student가 쓴 앞부분이 teacher가 본 적 없는 상황이 돼서 teacher 점수를 믿기 어렵습니다. KAT-Coder-V2.5와 Nemotron은 teacher 데이터로 먼저 SFT해서 출발점을 맞추고, KAT은 어긋난 토큰의 가중치를 낮춥니다. 셋째, 토큰 점수는 student가 실제로 쓴 토큰에만 붙어서, student가 거의 안 뽑는 추론 경로는 배울 수가 없습니다. Nemotron도 이건 아직 열린 문제라고 씁니다.
 
 ## @summary
 처음 세 칸으로 정리하면, 문제는 한 RL 안에서 도메인이 간섭한다는 것, Flash의 답은 도메인 teacher를 따로 키운 뒤 토큰 단위로 판단을 합치는 것, 수식은 RL과 같은 꼴입니다. 결과는 RL teacher가 있는 도메인은 따라잡았고, 나머지는 일부 떨어졌습니다.
